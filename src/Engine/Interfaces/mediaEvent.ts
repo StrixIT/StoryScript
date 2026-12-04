@@ -1,6 +1,7 @@
 import {Sprite} from "./sprite";
 
 /**
+ * @deprecated Use `cues` instead.
  * The settings for playing media when an event occurs. Specify one or more of the properties to use. All of them will
  * be used in parallel, so when you specify e.g. both a delay and a sound the one taking longest to complete will determine
  * the duration of the event. As images don't have a duration, always specify a delay for displaying them as well.

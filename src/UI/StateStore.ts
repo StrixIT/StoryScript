@@ -55,6 +55,8 @@ export const useStateStore = defineStore('appState', () => {
     const defaultCombination = ref<ICombinationAction>(null);
     const customCursor = ref<ICustomCursor>(null);
     const combinationCursor = ref<ICustomCursor>(null);
+    
+    const scalingFactor = ref(1);
 
     const services = {
         soundService: <ISoundService>null,
@@ -156,6 +158,10 @@ export const useStateStore = defineStore('appState', () => {
 
         await services.combatService.initCombat();
     }
+    
+    const setScalingFactor = (factor: number) => {
+        scalingFactor.value = factor;
+    }
 
     const getButtonClass = (action: [string, IAction]): string => {
         const type = action[1].actionType || ActionType.Regular;
@@ -225,6 +231,7 @@ export const useStateStore = defineStore('appState', () => {
         defaultCombination,
         combinationCursor,
         customCursor,
+        scalingFactor,
         initErrorHandling,
         setStoreData,
         setActiveCharacter,
@@ -232,6 +239,7 @@ export const useStateStore = defineStore('appState', () => {
         showDescription,
         getButtonClass,
         trade,
-        startCombat
+        startCombat,
+        setScalingFactor
     }
 });

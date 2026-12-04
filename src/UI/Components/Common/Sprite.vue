@@ -1,19 +1,35 @@
 <template>
-  <img v-if="!animationFinished" ref="sprite" :data-sprite-height="spriteSettings.height"
-       :data-sprite-width="spriteSettings.width"
-       :src="`resources/${spriteSettings.sheet}`" @load="initSprite"/>
+  <div class="sprite-viewport" :id="`feature-${feature.id}`" :style="{ width: `${width}px`, height: `${height}px` }">
+    <img ref="sprite" class="sprite-img" :alt="feature.name" />
+  </div>
 </template>
-<script lang="ts" setup>
-import {Sprite, useSpriteAnimation} from 'storyScript';
+<script setup lang="ts">
+import {IFeature} from "storyScript";
 import {useTemplateRef} from "vue";
+import {useSpriteAnimation} from "src/UI";
 
 const props = defineProps<{
-  factor?: number;
-  spriteSettings: Sprite;
+  useScaling?: boolean;
+  feature: IFeature;
 }>();
 
-const sprite = useTemplateRef('sprite');
+const spriteElement = useTemplateRef<HTMLImageElement>('sprite');
 
-const {initSprite, animationFinished} = useSpriteAnimation(sprite, props.spriteSettings, props.factor);
+const {width, height} = useSpriteAnimation(spriteElement, props.feature, props.useScaling);
 
 </script>
+<style scoped>
+.sprite-viewport {
+  position: absolute;
+  overflow: hidden;
+}
+
+.sprite-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  image-rendering: pixelated;
+  visibility: hidden;   /* shown only once the first file is ready */
+}
+</style>

@@ -10,12 +10,10 @@
               :shape="feature.shape" href="#" @click="game.combinations.tryCombine(feature)"/>
       </map>
       <div v-for="feature of location.features">
-        <img v-if="feature.picture" :id="`feature-${feature.id}`" :alt="feature.name"
-             :src="`resources/${feature.picture}`" class="feature-picture feature-cursor"
-             @click="game.combinations.tryCombine(feature)"/>
-        <sprite v-if="feature.animation" :id="`feature-${feature.id}`" :alt="feature.name"
-                :class="getFeatureClass(feature)" :factor="factor" :spriteSettings="feature.animation"
-                class="feature-picture"
+        <sprite :feature="feature"
+                :use-scaling="true"
+                :class="getFeatureClass(feature)"
+                class="feature-picture feature-cursor"
                 @click="game.combinations.tryCombine(feature)"></sprite>
       </div>
     </div>
@@ -31,7 +29,6 @@ const {game} = storeToRefs(store);
 const {texts} = store.services;
 
 const imageRef = useTemplateRef('location-features');
-
-const {location, initFeatures, getFeatureClass, factor} = useVisualFeatures(imageRef);
+const {location, initFeatures, getFeatureClass} = useVisualFeatures(imageRef);
 
 </script>
