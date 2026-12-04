@@ -9,7 +9,7 @@
               :class="getFeatureClass(feature)" :coords="feature.coords"
               :shape="feature.shape" href="#" @click="game.combinations.tryCombine(feature)"/>
       </map>
-      <div v-for="feature of location.features">
+      <div v-for="feature of location.features" :key="feature.id">
         <sprite :feature="feature"
                 :use-scaling="true"
                 :class="getFeatureClass(feature)"

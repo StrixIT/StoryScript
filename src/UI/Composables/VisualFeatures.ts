@@ -70,7 +70,8 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
         }
 
         const locationImages = Array.from(locationFeatures.value.querySelectorAll('img.sprite-img') ?? []) as HTMLImageElement[];
-        await Promise.all(locationImages.filter(i => i.src).map(i => i.decode()));
+        await Promise.all(locationImages.filter(i => i.src)
+            .map(i => i.decode().catch(() => null)));
         
         // Reposition areas and images for features and add symbols for the active combination.
         const areas = Array.from(locationFeatures.value.querySelectorAll('area'));

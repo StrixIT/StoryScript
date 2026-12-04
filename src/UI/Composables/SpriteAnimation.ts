@@ -3,6 +3,7 @@ import {IFeature, Sprite, useStateStore} from 'storyScript';
 import {storeToRefs} from "pinia";
 
 export function useSpriteAnimation(imageRef: Ref<HTMLImageElement>, feature: IFeature, useScaling: boolean) {
+    let originalDimensions: [number, number] = null;
     const store = useStateStore();
     const {scalingFactor} = storeToRefs(store);
 
@@ -56,16 +57,20 @@ export function useSpriteAnimation(imageRef: Ref<HTMLImageElement>, feature: IFe
         anim?.cancel();
         anim = null;
         el.src = loaded.src;
-        await el.decode().catch(() => {
-        });
+        await el.decode().catch(() => null);
 
         if (id !== generation) {
             return;
         }
 
         const factor = useScaling ? scalingFactor.value : 1;
-        width.value = Math.round((sprite?.width ?? el.clientWidth) * factor);
-        height.value = Math.round((sprite?.height ?? el.clientHeight) * factor);
+        
+        if (!originalDimensions) {
+            originalDimensions = [sprite?.width ?? el.clientWidth, sprite?.height ?? el.clientHeight];
+        }
+        
+        width.value = Math.round(originalDimensions[0] * factor);
+        height.value = Math.round(originalDimensions[1] * factor);
         el.style.width = `${width.value}px`;
         el.style.height = `${height.value}px`;
 
