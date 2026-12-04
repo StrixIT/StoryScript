@@ -1,5 +1,5 @@
 <template>
-  <div class="sprite-viewport" :id="`feature-${feature.id}`" :style="{ width: `${width}px`, height: `${height}px` }">
+  <div ref="viewport" class="sprite-viewport" :id="`feature-${feature.id}`" :style="{ width: `${width}px`, height: `${height}px` }">
     <img ref="sprite" class="sprite-img" :alt="feature.name" />
   </div>
 </template>
@@ -9,18 +9,18 @@ import {useTemplateRef} from "vue";
 import {useSpriteAnimation} from "src/UI";
 
 const props = defineProps<{
-  useScaling?: boolean;
+  isVisualFeature?: boolean;
   feature: IFeature;
 }>();
 
+const viewPortElement = useTemplateRef<HTMLImageElement>('viewport');
 const spriteElement = useTemplateRef<HTMLImageElement>('sprite');
 
-const {width, height} = useSpriteAnimation(spriteElement, props.feature, props.useScaling);
+const {width, height} = useSpriteAnimation(viewPortElement, spriteElement, props.feature, props.isVisualFeature);
 
 </script>
 <style scoped>
 .sprite-viewport {
-  position: absolute;
   overflow: hidden;
 }
 

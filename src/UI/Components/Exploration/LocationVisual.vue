@@ -11,7 +11,7 @@
       </map>
       <div v-for="feature of location.features" :key="feature.id">
         <sprite :feature="feature"
-                :use-scaling="true"
+                :is-visual-feature="true"
                 :class="getFeatureClass(feature)"
                 class="feature-picture feature-cursor"
                 @click="game.combinations.tryCombine(feature)"></sprite>

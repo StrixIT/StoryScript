@@ -2,7 +2,7 @@ import {onBeforeUnmount, onMounted, ref, Ref, watch} from "vue";
 import {IFeature, Sprite, useStateStore} from 'storyScript';
 import {storeToRefs} from "pinia";
 
-export function useSpriteAnimation(imageRef: Ref<HTMLImageElement>, feature: IFeature, useScaling: boolean) {
+export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef: Ref<HTMLImageElement>, feature: IFeature, isVisualFeature: boolean) {
     let originalDimensions: [number, number] = null;
     const store = useStateStore();
     const {scalingFactor} = storeToRefs(store);
@@ -44,16 +44,17 @@ export function useSpriteAnimation(imageRef: Ref<HTMLImageElement>, feature: IFe
         if (!data) {
             return;
         }
-
+        
         const src = typeof data === 'string' ? data : data.sheet;
         const sprite = typeof data === 'string' ? null : data;
         const loaded = await preload(`resources/${src}`);
 
-        if (id !== generation || !loaded || !imageRef.value) {
+        if (id !== generation || !loaded || !spriteRef.value) {
             return;
         }
 
-        const el = imageRef.value;
+        viewPortRef.value.style.position = isVisualFeature ? 'absolute' : 'relative';
+        const el = spriteRef.value;
         anim?.cancel();
         anim = null;
         el.src = loaded.src;
@@ -63,7 +64,7 @@ export function useSpriteAnimation(imageRef: Ref<HTMLImageElement>, feature: IFe
             return;
         }
 
-        const factor = useScaling ? scalingFactor.value : 1;
+        const factor = isVisualFeature ? scalingFactor.value : 1;
         
         if (!originalDimensions) {
             originalDimensions = [sprite?.width ?? el.clientWidth, sprite?.height ?? el.clientHeight];
@@ -89,7 +90,7 @@ export function useSpriteAnimation(imageRef: Ref<HTMLImageElement>, feature: IFe
                 objectPosition: `${-(i % columns) * width.value}px ${-Math.floor(i / columns) * height.value}px`
             }));
 
-            el.style.objectFit = 'cover';
+            el.style.objectFit = factor != 1 ? 'cover' : 'none';
             el.style.imageRendering = 'pixelated';
 
             anim = el.animate(frames, {
@@ -108,11 +109,11 @@ export function useSpriteAnimation(imageRef: Ref<HTMLImageElement>, feature: IFe
         el.style.visibility = 'visible';
     }
 
-    watch(() => [feature, () => feature?.currentCue], async () => {
+    watch(() => [feature, feature?.currentCue], async () => {
         await apply();
     }, {immediate: true});
 
-    if (useScaling) {
+    if (isVisualFeature) {
         watch(scalingFactor, async () => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(apply, 150);
