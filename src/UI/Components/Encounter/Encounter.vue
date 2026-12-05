@@ -3,7 +3,7 @@
     <div class="box-title">{{ texts.encounters }}</div>
     <ul class="list-unstyled">
       <li v-for="person of activePersons" :class="game.combinations.getCombineClass(person)"
-          @click="game.combinations.tryCombine(person)">
+          @click="game.combinations.tryCombine(person)" :key="person.id">
         <span class="person-name">{{ person.name }}</span>
         <div class="inline">
           <button v-if="person.conversation" class="btn btn-info talk" type="button"
@@ -23,7 +23,7 @@
             {{ texts.format(texts.attack, [person.name]) }}
           </button>
         </div>
-        <img v-if="person.picture" :alt="person.name" :src="person.picture" class="person-picture"/>
+        <sprite :feature="person" class="person-picture" />
       </li>
     </ul>
   </div>

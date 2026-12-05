@@ -44,7 +44,7 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
         if (!data) {
             return;
         }
-        
+
         const src = typeof data === 'string' ? data : data.sheet;
         const sprite = typeof data === 'string' ? null : data;
         const loaded = await preload(`resources/${src}`);
@@ -65,11 +65,11 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
         }
 
         const factor = isVisualFeature ? scalingFactor.value : 1;
-        
+
         if (!originalDimensions) {
             originalDimensions = [sprite?.width ?? el.clientWidth, sprite?.height ?? el.clientHeight];
         }
-        
+
         width.value = Math.round(originalDimensions[0] * factor);
         height.value = Math.round(originalDimensions[1] * factor);
         el.style.width = `${width.value}px`;
@@ -109,7 +109,7 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
         el.style.visibility = 'visible';
     }
 
-    watch(() => [feature, feature?.currentCue], async () => {
+    watch(() => [feature, feature?.picture, feature?.currentCue], async () => {
         await apply();
     }, {immediate: true});
 

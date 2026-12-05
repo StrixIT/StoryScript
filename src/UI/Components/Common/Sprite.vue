@@ -22,6 +22,8 @@ const {width, height} = useSpriteAnimation(viewPortElement, spriteElement, props
 <style scoped>
 .sprite-viewport {
   overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 .sprite-img {

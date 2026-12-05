@@ -2,7 +2,9 @@ import {Sprite} from "src/Engine";
 
 export interface ICue {
     /**
-     * The image to display when the cue is triggered. This should be a path to an image in the resources folder.
+     * The image to display when the cue is triggered. This should be a path to an image in the resources folder. Note
+     * that when the cue has a duration, the image is displayed when the cue ends. This allows you to show a different
+     * picture after a cue has played than when the cue started.
      */
     image?: string;
 
@@ -12,7 +14,12 @@ export interface ICue {
     sound?: string;
 
     /**
-     * The animation to play when the event occurs.
+     * The animation to play when the cue is triggered.
      */
     animation?: Sprite;
+
+    /**
+     * The amount of milliseconds to wait when the cue is triggered.
+     */
+    delay?: number;
 }

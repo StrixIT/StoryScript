@@ -173,13 +173,70 @@ export class CommandService implements ICommandService {
 
         await this._tradeService.sell(selectedItem, this._game.trade);
     }
-    
+
     delay = (duration: number): Promise<void> => {
         return new Promise<void>((resolve) => {
             setTimeout(() => {
                 resolve();
             }, duration);
         });
+    }
+
+    cue = (
+        type: string,
+        effectSource: IActor | IItem,
+        effectTarget?: IActor,
+        additionalEffects?: Promise<void>[]): Promise<void[]> => {
+        const loweredType = type.toLowerCase();
+        const allPromises = additionalEffects ?? [];
+        const cue = effectSource?.cues?.[type] ?? effectSource?.cues?.[loweredType];
+
+        if (!cue) {
+            return;
+        }
+
+        if (cue.delay) {
+            allPromises.push(this.delay(cue.delay));
+        }
+
+        if (cue.sound) {
+            const soundPromise = new Promise<void>((resolve) => {
+                this._game.sounds.playSound(cue.sound, () => {
+                    resolve();
+                });
+            });
+
+            allPromises.push(soundPromise);
+        }
+
+        if (cue.animation) {
+            //const target = effectTarget as any;
+            //target.displayAnimation = cue.animation;
+            effectSource.currentCue = cue;
+            let resolveFunc: (value: void | PromiseLike<void>) => void;
+
+            const animationPromise = new Promise<void>((resolve) => {
+                resolveFunc = resolve;
+            });
+
+            cue.animation.finishedCallBack = () => {
+                //target.displayAnimation = null;
+                effectSource.currentCue = null;
+                resolveFunc();
+            }
+
+            allPromises.push(animationPromise);
+        }
+
+        const promises = Promise.all(allPromises);
+
+        promises.then(() => {
+            if (cue.image) {
+                effectSource.picture = cue.image;
+            }
+        });
+
+        return promises;
     }
 
     playMediaEffect = (

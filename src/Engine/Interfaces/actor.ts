@@ -1,6 +1,7 @@
 import {IMediaEvent} from "./mediaEvent";
+import {IFeature} from "./feature";
 
-export interface IActor {
+export interface IActor extends IFeature {
     /**
      * The total health of the actor when in top condition.
      */
@@ -12,6 +13,7 @@ export interface IActor {
     currentHitpoints?: number;
 
     /**
+     * @deprecated Use `cues` instead.
      * The media events for the actor.
      */
     mediaEvents?: Record<string, IMediaEvent>
