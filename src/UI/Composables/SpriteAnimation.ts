@@ -1,10 +1,11 @@
 import {onBeforeUnmount, onMounted, ref, Ref, watch} from "vue";
-import {IFeature, Sprite, useStateStore} from 'storyScript';
+import {IFeature, Sprite} from 'storyScript';
 import {storeToRefs} from "pinia";
+import {useMediaStore} from "ui/mediaStore";
 
 export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef: Ref<HTMLImageElement>, feature: IFeature, isVisualFeature: boolean) {
     let originalDimensions: [number, number] = null;
-    const store = useStateStore();
+    const store = useMediaStore();
     const {scalingFactor} = storeToRefs(store);
 
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -27,12 +28,6 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
         return feature.currentCue?.animation ?? feature.currentCue?.image;
     }
 
-    const preload = async (url: string): Promise<HTMLImageElement | null> => {
-        const img = new Image();
-        img.src = url;
-        return img.decode().then(() => img).catch(() => null);
-    }
-
     const apply = async () => {
         if (!feature) {
             return;
@@ -47,27 +42,31 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
 
         const src = typeof data === 'string' ? data : data.sheet;
         const sprite = typeof data === 'string' ? null : data;
-        const loaded = await preload(`resources/${src}`);
-
-        if (id !== generation || !loaded || !spriteRef.value) {
-            return;
-        }
-
-        viewPortRef.value.style.position = isVisualFeature ? 'absolute' : 'relative';
-        const el = spriteRef.value;
-        anim?.cancel();
-        anim = null;
-        el.src = loaded.src;
-        await el.decode().catch(() => null);
-
-        if (id !== generation) {
-            return;
-        }
+        const loaded = await store.preloadImage(src);
 
         const factor = isVisualFeature ? scalingFactor.value : 1;
 
         if (!originalDimensions) {
-            originalDimensions = [sprite?.width ?? el.clientWidth, sprite?.height ?? el.clientHeight];
+            originalDimensions = [sprite?.width ?? loaded.naturalWidth, sprite?.height ?? loaded.naturalHeight];
+        }
+
+        if (id !== generation || !spriteRef.value) {
+            return;
+        }
+
+        // Todo: maybe set this from the VisualFeatures?
+        viewPortRef.value.style.position = isVisualFeature ? 'absolute' : 'relative';
+        const el = spriteRef.value;
+        anim?.cancel();
+        anim = null;
+        el.src = sprite ? await store.getSingleRowSheet(loaded, sprite.width, sprite.height) : loaded.src;
+
+        if (!sprite) {
+            await el.decode().catch(() => null);
+        }
+
+        if (id !== generation) {
+            return;
         }
 
         width.value = Math.round(originalDimensions[0] * factor);
@@ -82,15 +81,13 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
         } else {
             loaded.width = Math.round(loaded.naturalWidth * factor);
             loaded.height = Math.round(loaded.naturalHeight * factor);
-            const columns = Math.round(loaded.width / width.value);
-            const rows = Math.round(loaded.height / height.value);
-            const steps = sprite.steps ?? columns * rows;
+            const steps = sprite.steps ?? loaded.width / width.value;
 
-            const frames = Array.from({length: columns * rows}, (_, i) => ({
-                objectPosition: `${-(i % columns) * width.value}px ${-Math.floor(i / columns) * height.value}px`
+            const frames = Array.from({length: steps}, (_, i) => ({
+                objectPosition: `${-i * width.value}px 0px`
             }));
 
-            el.style.objectFit = factor != 1 ? 'cover' : 'none';
+            el.style.objectFit = 'cover';
             el.style.imageRendering = 'pixelated';
 
             anim = el.animate(frames, {

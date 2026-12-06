@@ -1,17 +1,16 @@
 import {computed, onMounted, onUnmounted, onUpdated, Ref, watch} from "vue";
 import {useStateStore} from "ui/StateStore";
+import {useMediaStore} from "ui/mediaStore";
 import {storeToRefs} from "pinia";
 import {isTouchDevice} from 'src/constants';
 import {IFeature} from "storyScript";
 
 export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
-    const store = useStateStore();
-    const {
-        game,
-        defaultCombination,
-        combinationCursor,
-        scalingFactor
-    } = storeToRefs(store);
+    const stateStore = useStateStore();
+    const mediaStore = useMediaStore();
+    
+    const {game, defaultCombination, combinationCursor,} = storeToRefs(stateStore);
+    const {scalingFactor} = storeToRefs(mediaStore);
 
     const location = computed(() => game.value.currentLocation);
     const locationImageOriginalWidth = new Map<string, number>();
@@ -25,7 +24,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
         }
 
         const mainImage = locationFeatures.value.querySelector('img');
-        store.setScalingFactor(mainImage.width / locationImageOriginalWidth.get(game.value.currentLocation.id));
+        stateStore.setScalingFactor(mainImage.width / locationImageOriginalWidth.get(game.value.currentLocation.id));
     }
 
     const resizeListener = async () => {
