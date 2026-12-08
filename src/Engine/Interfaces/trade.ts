@@ -1,23 +1,19 @@
 ﻿import { IItem } from './item';
 import { IStock } from './stock';
 import { IGame } from './game';
+import {IFeature} from "src/Engine";
 
 /**
  * The base properties to configure a trader of or a container for items in the game.
  */
-export interface ITrade {
-    /**
-     * The id of the trade, set at runtime.
-     */
-    id?: string;
-
+export interface ITrade extends Omit<IFeature, 'name'> {
     /**
      * The title as shown to the player in the trade dialog. If the trade is defined
      * for a person, omitting the name will have StoryScript use the person name for
      * the trade.
      */
     name?: string;
-
+    
     /**
      * The description text of the trade as shown to the player.
      */
