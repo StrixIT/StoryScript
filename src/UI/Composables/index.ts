@@ -1,4 +1,3 @@
-import { useDisplayAnimation } from './DisplayAnimation';
 import { useCustomCursor } from './CustomCursor';
 import { useLocationMap } from './LocationMap';
 import { usePlayStateWatch } from './playStateWatch';
@@ -8,7 +7,6 @@ import { useTextFeatures } from './TextFeatures';
 import { useVisualFeatures } from './VisualFeatures';
 
 export {
-    useDisplayAnimation,
     useCustomCursor,
     useLocationMap,
     usePlayStateWatch,

@@ -1,9 +1,13 @@
 <template>
-  <div ref="viewport" class="sprite-viewport" :id="`feature-${feature.id}`" :style="{ width: `${width}px`, height: `${height}px` }">
-    <img ref="sprite" class="sprite-img" :alt="feature.name" />
+  <div :id="`feature-${feature.id}`" 
+       ref="viewport" 
+       :style="{ position: props.isVisualFeature ? 'absolute': 'relative', width: `${width}px`, height: `${height}px` }"
+       class="sprite-viewport">
+    <img ref="sprite" :alt="feature.name" class="sprite-img"/>
+    <img ref="effect" :alt="feature.currentEffect?.name" class="effect-img"/>
   </div>
 </template>
-<script setup lang="ts">
+<script lang="ts" setup>
 import {IFeature} from "storyScript";
 import {useTemplateRef} from "vue";
 import {useSpriteAnimation} from "src/UI";
@@ -15,8 +19,12 @@ const props = defineProps<{
 
 const viewPortElement = useTemplateRef<HTMLImageElement>('viewport');
 const spriteElement = useTemplateRef<HTMLImageElement>('sprite');
+const effectElement = useTemplateRef<HTMLImageElement>('effect');
 
-const {width, height} = useSpriteAnimation(viewPortElement, spriteElement, props.feature, props.isVisualFeature);
+const {
+  width,
+  height
+} = useSpriteAnimation(viewPortElement, spriteElement, effectElement, props.feature, props.isVisualFeature);
 
 </script>
 <style scoped>
@@ -26,12 +34,23 @@ const {width, height} = useSpriteAnimation(viewPortElement, spriteElement, props
   vertical-align: middle;
 }
 
-.sprite-img {
+.sprite-img, .effect-img {
   position: absolute;
-  left: 0;
-  top: 0;
   transform-origin: 0 0;
   image-rendering: pixelated;
-  visibility: hidden;   /* shown only once the first file is ready */
+  visibility: hidden;
+}
+
+.sprite-img, .effect-img {
+  left: 0;
+  top: 0;
+}
+
+.sprite-img {
+  z-index: 10;
+}
+
+.effect-img {
+  z-index: 20;
 }
 </style>

@@ -3,14 +3,14 @@ import {IFeature, Sprite} from 'storyScript';
 import {storeToRefs} from "pinia";
 import {useMediaStore} from "ui/mediaStore";
 
-export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef: Ref<HTMLImageElement>, feature: IFeature, isVisualFeature: boolean) {
-    let originalDimensions: [number, number] = null;
+export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef: Ref<HTMLImageElement>, effectRef: Ref<HTMLImageElement>, feature: IFeature, isVisualFeature: boolean) {
     const store = useMediaStore();
     const {scalingFactor} = storeToRefs(store);
 
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     let generation = 0;
-    let anim: Animation | null = null;
+    let spriteAnim: Animation | null = null;
+    let effectAnim: Animation | null = null;
 
     const width = ref(0);
     const height = ref(0);
@@ -26,6 +26,49 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
         }
 
         return feature.currentCue?.animation ?? feature.currentCue?.image;
+    }
+
+    const setElement = (el: HTMLImageElement, sprite: Sprite, loaded: HTMLImageElement, setCallBack?: (width: number, height: number) => void, finishCallback?: () => void) => {
+        const factor = isVisualFeature ? scalingFactor.value : 1;
+        const width = Math.round((sprite?.width ?? loaded.naturalWidth) * factor);
+        const height = Math.round((sprite?.height ?? loaded.naturalHeight) * factor);
+
+        setCallBack?.(width, height);
+
+        el.style.width = `${width}px`;
+        el.style.height = `${height}px`;
+
+        if (!sprite) {
+            el.style.objectFit = 'contain';
+            el.style.transform = 'none';
+        } else {
+            loaded.width = Math.round(loaded.naturalWidth * factor);
+            loaded.height = Math.round(loaded.naturalHeight * factor);
+            const steps = sprite.steps ?? loaded.width / width;
+
+            const frames = Array.from({length: steps}, (_, i) => ({
+                objectPosition: `${-i * width}px 0px`
+            }));
+
+            el.style.objectFit = 'cover';
+            el.style.imageRendering = 'pixelated';
+
+            spriteAnim = el.animate(frames, {
+                duration: (sprite.speed ??= 1) * 1000,
+                iterations: sprite.iterations ?? Infinity,
+                easing: `steps(${steps}, jump-none)`
+            });
+
+            spriteAnim.onfinish = () => {
+                finishCallback?.();
+
+                if (sprite.finishedCallBack) {
+                    sprite.finishedCallBack();
+                }
+            };
+        }
+
+        el.style.visibility = 'visible';
     }
 
     const apply = async () => {
@@ -44,23 +87,17 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
         const sprite = typeof data === 'string' ? null : data;
         const loaded = await store.preloadImage(src);
 
-        const factor = isVisualFeature ? scalingFactor.value : 1;
-
-        if (!originalDimensions) {
-            originalDimensions = [sprite?.width ?? loaded.naturalWidth, sprite?.height ?? loaded.naturalHeight];
-        }
-
         if (id !== generation || !spriteRef.value) {
             return;
         }
 
-        // Todo: maybe set this from the VisualFeatures?
-        viewPortRef.value.style.position = isVisualFeature ? 'absolute' : 'relative';
+        spriteAnim?.cancel();
+        spriteAnim = null;
         const el = spriteRef.value;
-        anim?.cancel();
-        anim = null;
         el.src = sprite ? await store.getSingleRowSheet(loaded, sprite.width, sprite.height) : loaded.src;
 
+        // When we're switching back to a picture, awaiting the decoding prevents the full sprite sheet 
+        // from showing up just before the switch.
         if (!sprite) {
             await el.decode().catch(() => null);
         }
@@ -69,45 +106,54 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
             return;
         }
 
-        width.value = Math.round(originalDimensions[0] * factor);
-        height.value = Math.round(originalDimensions[1] * factor);
-        el.style.width = `${width.value}px`;
-        el.style.height = `${height.value}px`;
+        setElement(el, sprite, loaded, (w: number, h: number) => {
+            width.value = w;
+            height.value = h;
+        });
+    }
 
-        if (!sprite) {
-            // Static image: fit inside the wrapper without changing its size
-            el.style.objectFit = 'contain'
-            el.style.transform = 'none'
-        } else {
-            loaded.width = Math.round(loaded.naturalWidth * factor);
-            loaded.height = Math.round(loaded.naturalHeight * factor);
-            const steps = sprite.steps ?? loaded.width / width.value;
-
-            const frames = Array.from({length: steps}, (_, i) => ({
-                objectPosition: `${-i * width.value}px 0px`
-            }));
-
-            el.style.objectFit = 'cover';
-            el.style.imageRendering = 'pixelated';
-
-            anim = el.animate(frames, {
-                duration: (sprite.speed ??= 1) * 1000,
-                iterations: sprite.iterations ?? Infinity,
-                easing: `steps(${steps}, jump-none)`
-            });
-
-            anim.onfinish = () => {
-                if (sprite.finishedCallBack) {
-                    sprite.finishedCallBack();
-                }
-            };
+    const applyEffect = async () => {
+        if (!feature.currentEffect) {
+            return;
         }
 
-        el.style.visibility = 'visible';
+        const sprite = feature.currentEffect?.animation;
+        const src = feature.currentEffect?.animation?.sheet ?? feature.currentEffect?.image;
+
+        if (!src) {
+            return;
+        }
+
+        const loaded = await store.preloadImage(src);
+
+        if (!effectRef.value) {
+            return;
+        }
+
+        effectAnim?.cancel();
+        effectAnim = null;
+        const el = effectRef.value;
+        el.src = sprite ? await store.getSingleRowSheet(loaded, sprite.width, sprite.height) : loaded.src;
+
+        setElement(el, sprite, loaded,
+            (w, h) => {
+                const offsetTop = height.value / 2 - h / 2;
+                const offsetLeft = width.value / 2 - w / 2;
+                el.style.top = `${offsetTop}px`;
+                el.style.left = `${offsetLeft}px`;
+            },
+            () => {
+                feature.currentEffect = null;
+                el.style.visibility = 'hidden';
+            });
     }
 
     watch(() => [feature, feature?.picture, feature?.currentCue], async () => {
         await apply();
+    }, {immediate: true});
+
+    watch(() => [feature?.currentEffect], async (newValue) => {
+        await applyEffect();
     }, {immediate: true});
 
     if (isVisualFeature) {
@@ -121,7 +167,7 @@ export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef
 
     onBeforeUnmount(() => {
         generation++;
-        anim?.cancel();
+        spriteAnim?.cancel();
     });
 
     return {
