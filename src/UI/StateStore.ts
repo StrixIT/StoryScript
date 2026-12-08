@@ -55,8 +55,6 @@ export const useStateStore = defineStore('appState', () => {
     const defaultCombination = ref<ICombinationAction>(null);
     const customCursor = ref<ICustomCursor>(null);
     const combinationCursor = ref<ICustomCursor>(null);
-    
-    const scalingFactor = ref(1);
 
     const services = {
         soundService: <ISoundService>null,
@@ -227,7 +225,6 @@ export const useStateStore = defineStore('appState', () => {
         defaultCombination,
         combinationCursor,
         customCursor,
-        scalingFactor,
         initErrorHandling,
         setStoreData,
         setActiveCharacter,
