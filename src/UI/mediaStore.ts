@@ -12,7 +12,7 @@ export const useMediaStore = defineStore('mediaState', () => {
     }
 
     const preloadImage = (url: string): Promise<HTMLImageElement> => {
-        url = `resources/${url}`;
+        url = url.startsWith('resources/') ? url : `resources/${url}`;
         let promise = preloadCache.get(url);
 
         if (!promise) {
