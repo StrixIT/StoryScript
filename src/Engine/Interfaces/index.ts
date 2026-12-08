@@ -62,6 +62,8 @@ import type {ISaveGame} from "./saveGame";
 import type {IStock} from "./stock";
 import type {IGameCombinations} from "./combinations/gameCombinations";
 import type {IMediaEvent} from "./mediaEvent";
+import type {ICue} from "./cue";
+import type {ICueTarget} from "./cueTarget";
 import {EquipmentType} from './enumerations/equipmentType';
 import {PlayState} from './enumerations/playState';
 import {GameState} from './enumerations/gameState';
@@ -141,7 +143,9 @@ export type {
     ISoundPlayer,
     IStock,
     IMediaEvent,
-    ICombatParticipant
+    ICombatParticipant,
+    ICue,
+    ICueTarget
 }
 
 export {

@@ -1,4 +1,6 @@
-import {Sprite} from "src/Engine";
+import {ICueTarget} from "./cueTarget";
+import {Sprite} from "./sprite";
+
 
 export interface ICue {
     /**
@@ -22,4 +24,9 @@ export interface ICue {
      * The amount of milliseconds to wait when the cue is triggered.
      */
     delay?: number;
+
+    /**
+     * If the cue has a target, specify the effect to show on the target.
+     */
+    target?: ICueTarget
 }

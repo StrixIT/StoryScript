@@ -158,10 +158,6 @@ export const useStateStore = defineStore('appState', () => {
 
         await services.combatService.initCombat();
     }
-    
-    const setScalingFactor = (factor: number) => {
-        scalingFactor.value = factor;
-    }
 
     const getButtonClass = (action: [string, IAction]): string => {
         const type = action[1].actionType || ActionType.Regular;
@@ -239,7 +235,6 @@ export const useStateStore = defineStore('appState', () => {
         showDescription,
         getButtonClass,
         trade,
-        startCombat,
-        setScalingFactor
+        startCombat
     }
 });

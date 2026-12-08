@@ -24,7 +24,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
         }
 
         const mainImage = locationFeatures.value.querySelector('img');
-        stateStore.setScalingFactor(mainImage.width / locationImageOriginalWidth.get(game.value.currentLocation.id));
+        mediaStore.setScalingFactor(mainImage.width / locationImageOriginalWidth.get(game.value.currentLocation.id));
     }
 
     const resizeListener = async () => {
