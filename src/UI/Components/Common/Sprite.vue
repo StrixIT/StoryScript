@@ -1,6 +1,5 @@
 <template>
-  <div :id="`feature-${feature.id}`" 
-       ref="viewport" 
+  <div :id="`feature-${feature.id}`"
        :style="{ position: props.isVisualFeature ? 'absolute': 'relative', width: `${width}px`, height: `${height}px` }"
        class="sprite-viewport">
     <img ref="sprite" :alt="feature.name" class="sprite-img"/>
@@ -17,14 +16,13 @@ const props = defineProps<{
   feature: IFeature;
 }>();
 
-const viewPortElement = useTemplateRef<HTMLImageElement>('viewport');
 const spriteElement = useTemplateRef<HTMLImageElement>('sprite');
 const effectElement = useTemplateRef<HTMLImageElement>('effect');
 
 const {
   width,
   height
-} = useSpriteAnimation(viewPortElement, spriteElement, effectElement, props.feature, props.isVisualFeature);
+} = useSpriteAnimation(spriteElement, effectElement, props.feature, props.isVisualFeature);
 
 </script>
 <style scoped>

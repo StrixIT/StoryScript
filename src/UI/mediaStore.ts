@@ -1,6 +1,10 @@
 import {defineStore} from "pinia";
 import {ref} from "vue";
 
+/**
+ * Creating a single-row sprite sheet and caching converted sheets and preloaded images was done with the help of
+ * Claude Haiku 5.5.
+ */
 export const useMediaStore = defineStore('mediaState', () => {
     const stripCache = new Map<string, Promise<string>>();
     const preloadCache = new Map<string, Promise<HTMLImageElement>>();

@@ -3,7 +3,11 @@ import {IFeature, Sprite} from 'storyScript';
 import {storeToRefs} from "pinia";
 import {useMediaStore} from "ui/mediaStore";
 
-export function useSpriteAnimation(viewPortRef: Ref<HTMLImageElement>, spriteRef: Ref<HTMLImageElement>, effectRef: Ref<HTMLImageElement>, feature: IFeature, isVisualFeature: boolean) {
+export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: Ref<HTMLImageElement>, feature: IFeature, isVisualFeature: boolean) {
+    /**
+     * This composable was build with the help of Claude Haiku 5.5. It was helpful in making a single <img /> element
+     * work to display both a picture and an animation.
+     */
     const store = useMediaStore();
     const {scalingFactor} = storeToRefs(store);
 
