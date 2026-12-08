@@ -6,7 +6,6 @@ import type {IActor} from './actor'
 import type {ICharacter} from './character'
 import type {ICombatTurn} from './combat/combatTurn'
 import type {ICombatSetup} from './combat/combatSetup'
-import type {ICombatParticipant} from './combat/combatParticipant'
 import type {IEquipment} from './equipment'
 import type {IAction} from './action'
 import type {IFeature} from './feature'
@@ -143,7 +142,6 @@ export type {
     ISoundPlayer,
     IStock,
     IMediaEvent,
-    ICombatParticipant,
     ICue,
     ICueTarget
 }

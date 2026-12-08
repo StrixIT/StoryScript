@@ -8,14 +8,14 @@
   </div>
 </template>
 <script lang="ts" setup>
-import {ICombatParticipant, useStateStore} from 'storyScript';
+import {IActor, useStateStore} from 'storyScript';
 import {computed} from "vue";
 
 const store = useStateStore();
 const {texts} = store.services;
 
 const {participant} = defineProps<{
-  participant: ICombatParticipant;
+  participant: IActor;
 }>();
 
 const healthClass = computed(() => participant.type ? 'enemy-health' : 'character-health');

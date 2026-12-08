@@ -16,7 +16,8 @@ import {
     ILocation,
     ILocationService,
     IPerson,
-    ITradeService
+    ITradeService,
+    ICueTarget
 } from 'storyScript';
 
 export class CommandService implements ICommandService {
@@ -190,6 +191,7 @@ export class CommandService implements ICommandService {
         const loweredType = type.toLowerCase();
         const allPromises = additionalEffects ?? [];
         const cue = effectSource?.cues?.[type] ?? effectSource?.cues?.[loweredType];
+        const currentPicture = effectSource.picture;
 
         if (!cue) {
             return;
@@ -210,8 +212,6 @@ export class CommandService implements ICommandService {
         }
 
         if (cue.animation) {
-            //const target = effectTarget as any;
-            //target.displayAnimation = cue.animation;
             effectSource.currentCue = cue;
             let resolveFunc: (value: void | PromiseLike<void>) => void;
 
@@ -220,22 +220,43 @@ export class CommandService implements ICommandService {
             });
 
             cue.animation.finishedCallBack = () => {
-                //target.displayAnimation = null;
                 effectSource.currentCue = null;
                 resolveFunc();
             }
 
             allPromises.push(animationPromise);
+        } else if (cue.image) {
+            effectSource.picture = cue.image;
+        }
+
+        if (cue.target) {
+            effectTarget.currentEffect = <ICueTarget>{};
+
+            if (cue.target.image) {
+                effectTarget.currentEffect.image = cue.target.image;
+            } else if (cue.target.animation) {
+                effectTarget.currentEffect.animation = cue.target.animation;
+                let resolveFunc: (value: void | PromiseLike<void>) => void;
+
+                const effectPromise = new Promise<void>((resolve) => {
+                    resolveFunc = resolve;
+                });
+
+                effectTarget.currentEffect.animation.finishedCallBack = () => {
+                    effectTarget.currentEffect = null;
+                    resolveFunc();
+                }
+
+                allPromises.push(effectPromise);
+            }
         }
 
         const promises = Promise.all(allPromises);
 
         promises.then(() => {
-            if (cue.image) {
-                effectSource.picture = cue.image;
-            }
+            effectSource.picture = cue.image ?? currentPicture;
         });
-
+        
         return promises;
     }
 
