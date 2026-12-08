@@ -1,5 +1,5 @@
 <template>
-  <div :id="`feature-${feature.id}`"
+  <div :id="`feature-${feature.id ?? feature.name}`"
        :style="{ position: props.isVisualFeature ? 'absolute': 'relative', width: `${width}px`, height: `${height}px` }"
        class="sprite-viewport">
     <img ref="sprite" :alt="feature.name" class="sprite-img"/>
