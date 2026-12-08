@@ -44,14 +44,14 @@ export function Rules(): IRules {
         combat: {
             fight: async (game: IGame, combatRound: ICombatSetup): Promise<void> => {
 
-                // Implement character attack here. Apply media effects when you use them. E.g.
-                // await game.commands.playMediaEffect('attack', character-or-item-ref-here, enemy-ref-here);
+                // Implement character attack here. Apply cues when you use them. E.g.
+                // await game.commands.cue('attack', character-or-item-ref-here, enemy-ref-here);
 
                 game.currentLocation.enemies.filter((enemy: IEnemy) => {
                     return enemy.currentHitpoints > 0;
                 }).forEach(enemy => {
-                    // Implement monster attack here. Apply media effects when you use them. E.g.
-                    // await game.commands.playMediaEffect('attack', enemy-ref-here, character-ref-here);
+                    // Implement monster attack here. Apply cues when you use them. E.g.
+                    // await game.commands.cue('attack', enemy-ref-here, character-ref-here);
                 });
             }
         },

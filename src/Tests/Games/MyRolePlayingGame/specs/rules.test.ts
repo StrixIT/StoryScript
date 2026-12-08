@@ -23,7 +23,7 @@ describe("Rules", function() {
             logToCombatLog: (message: string) => {
             },
             commands: {
-                playMediaEffect: (name: string, effectSource) => {}
+                cue: (name: string, effectSource) => {}
             }
         };
         const enemy = <IEnemy>{

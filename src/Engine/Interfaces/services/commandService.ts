@@ -84,20 +84,6 @@ export interface ICommandService {
     sell: (item: (() => IItem)) => Promise<void> | void;
 
     /**
-     * @deprecated Use `cue` instead.
-     * Play a media effect
-     * @param name The name of the effect to play.
-     * @param effectSource The source of the effect.
-     * @param effectTarget The target for the effect, if any.
-     * @param additionalEffects Additional custom effects to include in this run.
-     */
-    playMediaEffect: (
-        name: string,
-        effectSource: IActor | IItem,
-        effectTarget?: IActor,
-        additionalEffects?: Promise<void>[]) => Promise<void[]> | void;
-
-    /**
      * Trigger a cue
      * @param name The name of the cue.
      * @param effectSource The source of the cue.
