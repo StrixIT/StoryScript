@@ -333,7 +333,7 @@ button {
     display: none;
 }
 
-.portraitFrame {
+.portrait-frame {
     float: right;
 }
 
@@ -447,7 +447,7 @@ feature {
 }
 
 #encounters img, .enemy-list img {
-    margin-left: 10px;
+    padding-left: 10px;
 }
 
 .enemy-row, .enemy-row > div, .character-row, .fight-row {

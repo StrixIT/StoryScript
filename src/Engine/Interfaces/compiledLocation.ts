@@ -22,7 +22,7 @@ export interface ICompiledLocation extends ILocation {
     /**
      * All the descriptions available for this location, per description key.
      */
-    descriptions?: { [key: string]: string; };
+    descriptions?: Record<string, string>;
 
     /**
      * The file path for the picture to show for this location. It is read from the location's HTML file's

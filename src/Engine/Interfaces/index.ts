@@ -6,7 +6,6 @@ import type {IActor} from './actor'
 import type {ICharacter} from './character'
 import type {ICombatTurn} from './combat/combatTurn'
 import type {ICombatSetup} from './combat/combatSetup'
-import type {ICombatParticipant} from './combat/combatParticipant'
 import type {IEquipment} from './equipment'
 import type {IAction} from './action'
 import type {IFeature} from './feature'
@@ -61,7 +60,8 @@ import type {IGameEvents} from './gameEvents';
 import type {ISaveGame} from "./saveGame";
 import type {IStock} from "./stock";
 import type {IGameCombinations} from "./combinations/gameCombinations";
-import type {IMediaEvent} from "./mediaEvent";
+import type {ICue} from "./cue";
+import type {ICueTarget} from "./cueTarget";
 import {EquipmentType} from './enumerations/equipmentType';
 import {PlayState} from './enumerations/playState';
 import {GameState} from './enumerations/gameState';
@@ -140,8 +140,8 @@ export type {
     ISaveGame,
     ISoundPlayer,
     IStock,
-    IMediaEvent,
-    ICombatParticipant
+    ICue,
+    ICueTarget
 }
 
 export {

@@ -2,8 +2,8 @@
   <div id="character-attributes" class="box-container">
     <collapsible :headerClass="'box-title'" :text="character.name || texts.characterSheet">
       <div class="character-info">
-        <div v-if="character.portraitFileName" class="portraitFrame">
-          <img :alt="character.name" :src="character.portraitFileName" class="portrait"/>
+        <div class="portrait-frame">
+          <sprite :feature="character" class="portrait"/>
         </div>
         <ul id="attributes-panel" class="list-unstyled">
           <li v-for="attribute of characterService.getSheetAttributes()">

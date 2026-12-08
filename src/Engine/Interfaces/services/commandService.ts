@@ -84,13 +84,13 @@ export interface ICommandService {
     sell: (item: (() => IItem)) => Promise<void> | void;
 
     /**
-     * Play a media effect
-     * @param name The name of the effect to play.
-     * @param effectSource The source of the effect.
-     * @param effectTarget The target for the effect, if any.
+     * Trigger a cue
+     * @param name The name of the cue.
+     * @param effectSource The source of the cue.
+     * @param effectTarget The target for the cue, if any.
      * @param additionalEffects Additional custom effects to include in this run.
      */
-    playMediaEffect: (
+    cue: (
         name: string,
         effectSource: IActor | IItem,
         effectTarget?: IActor,

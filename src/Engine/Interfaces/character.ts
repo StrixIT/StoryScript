@@ -7,16 +7,6 @@ import {IActor} from "./actor";
  */
 export interface ICharacter extends IActor {
     /**
-     * The name of the player character.
-     */
-    name: string;
-
-    /**
-     * The file name of the image to display for the character. The file name should be relative to the index.html file.
-     */
-    portraitFileName?: string;
-
-    /**
      * All items the player is carrying in his backpack. Note that equipped items are not in this list.
      */
     items: IItem[];

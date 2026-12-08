@@ -16,7 +16,8 @@ import {
     ILocation,
     ILocationService,
     IPerson,
-    ITradeService
+    ITradeService,
+    ICueTarget
 } from 'storyScript';
 
 export class CommandService implements ICommandService {
@@ -173,7 +174,7 @@ export class CommandService implements ICommandService {
 
         await this._tradeService.sell(selectedItem, this._game.trade);
     }
-    
+
     delay = (duration: number): Promise<void> => {
         return new Promise<void>((resolve) => {
             setTimeout(() => {
@@ -182,33 +183,27 @@ export class CommandService implements ICommandService {
         });
     }
 
-    playMediaEffect = (
+    cue = (
         type: string,
         effectSource: IActor | IItem,
         effectTarget?: IActor,
         additionalEffects?: Promise<void>[]): Promise<void[]> => {
-
         const loweredType = type.toLowerCase();
         const allPromises = additionalEffects ?? [];
-        const event = effectSource?.mediaEvents?.[type] ?? effectSource?.mediaEvents?.[loweredType];
+        const cue = effectSource?.cues?.[type] ?? effectSource?.cues?.[loweredType];
+        const currentPicture = effectSource.picture;
 
-        if (!event) {
+        if (!cue) {
             return;
         }
 
-        effectTarget ??= (effectSource as IActor).hitpoints ? effectSource as IActor : null;
-
-        if (event.image) {
-            (effectTarget as any).picture = event.image;
+        if (cue.delay) {
+            allPromises.push(this.delay(cue.delay));
         }
 
-        if (event.delay) {
-            allPromises.push(this.delay(event.delay));
-        }
-
-        if (event.sound) {
+        if (cue.sound) {
             const soundPromise = new Promise<void>((resolve) => {
-                this._game.sounds.playSound(event.sound, () => {
+                this._game.sounds.playSound(cue.sound, () => {
                     resolve();
                 });
             });
@@ -216,24 +211,53 @@ export class CommandService implements ICommandService {
             allPromises.push(soundPromise);
         }
 
-        if (event.animation) {
-            const target = effectTarget as any;
-            target.displayAnimation = event.animation;
+        if (cue.animation) {
+            effectSource.currentCue = cue;
             let resolveFunc: (value: void | PromiseLike<void>) => void;
 
             const animationPromise = new Promise<void>((resolve) => {
                 resolveFunc = resolve;
             });
 
-            event.animation.finishedCallBack = () => {
-                target.displayAnimation = null;
+            cue.animation.finishedCallBack = () => {
+                effectSource.currentCue = null;
                 resolveFunc();
             }
 
             allPromises.push(animationPromise);
+        } else if (cue.image) {
+            effectSource.picture = cue.image;
         }
 
-        return Promise.all(allPromises);
+        if (cue.target) {
+            effectTarget.currentEffect = <ICueTarget>{};
+
+            if (cue.target.image) {
+                effectTarget.currentEffect.image = cue.target.image;
+            } else if (cue.target.animation) {
+                effectTarget.currentEffect.animation = cue.target.animation;
+                let resolveFunc: (value: void | PromiseLike<void>) => void;
+
+                const effectPromise = new Promise<void>((resolve) => {
+                    resolveFunc = resolve;
+                });
+
+                effectTarget.currentEffect.animation.finishedCallBack = () => {
+                    effectTarget.currentEffect = null;
+                    resolveFunc();
+                }
+
+                allPromises.push(effectPromise);
+            }
+        }
+
+        const promises = Promise.all(allPromises);
+
+        promises.then(() => {
+            effectSource.picture = cue.image ?? currentPicture;
+        });
+        
+        return promises;
     }
 
     private getFeature(feature: (() => IFeature) | string) {

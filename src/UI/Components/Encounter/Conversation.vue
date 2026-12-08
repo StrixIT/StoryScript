@@ -4,7 +4,7 @@
                 :openState="PlayState.Conversation"
                 :title="game.person.conversation.title || texts.format(texts.talk, [game.person.name])">
     <div id="conversation">
-      <img v-if="game.person.picture" :alt="game.person.name" :src="game.person.picture"/>
+      <sprite :feature="game.person" class="conversation-picture" />
       <div v-if="game.person.conversation.activeNode" id="conversation-options">
         <div v-html="textToShow"></div>
         <ul>
