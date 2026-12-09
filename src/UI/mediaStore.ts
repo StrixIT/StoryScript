@@ -7,7 +7,7 @@ import {Sprite} from 'storyScript'
  * Claude Haiku 5.5.
  */
 export const useMediaStore = defineStore('mediaState', () => {
-    const stripCache = new Map<string, Promise<string>>();
+    const stripCache = new Map<string, Promise<{ src: string, width: number }>>();
     const preloadCache = new Map<string, Promise<HTMLImageElement>>();
 
     const scalingFactor = ref(1);
@@ -34,12 +34,15 @@ export const useMediaStore = defineStore('mediaState', () => {
         return promise;
     }
 
-    const getSingleRowSheet = async (img: HTMLImageElement, sprite: Sprite): Promise<string> => {
+    const getSingleRowSheet = async (img: HTMLImageElement, sprite: Sprite): Promise<{
+        src: string,
+        width: number
+    }> => {
         const src = img.src.split('/resources/')[1];
         const dimensionArray = Array.isArray(sprite.dimensions);
         const columns = dimensionArray ? sprite.dimensions[0] : sprite.dimensions;
         const rows = dimensionArray ? sprite.dimensions[1] : sprite.dimensions;
-        
+
         const key = `${src}|${columns}x${rows}`;
         let promise = stripCache.get(key);
 
@@ -55,7 +58,10 @@ export const useMediaStore = defineStore('mediaState', () => {
         return promise;
     }
 
-    const toSingleRowSheet = async (img: HTMLImageElement, width: number, height: number, steps?: number, stepStart?: number): Promise<string> => {
+    const toSingleRowSheet = async (img: HTMLImageElement, width: number, height: number, steps?: number, stepStart?: number): Promise<{
+        src: string,
+        width: number
+    }> => {
         const totalWidth = img.naturalWidth;
         const totalHeight = img.naturalHeight;
         const columns = totalWidth / width;
@@ -65,7 +71,7 @@ export const useMediaStore = defineStore('mediaState', () => {
         const src = document.createElement('canvas');
         src.width = totalWidth;
         src.height = totalHeight;
-        const sctx = src.getContext('2d', { willReadFrequently: true })!
+        const sctx = src.getContext('2d', {willReadFrequently: true})!
         sctx.drawImage(img, 0, 0)
 
         // Collect only the cells that contain visible pixels, in reading order
@@ -76,23 +82,23 @@ export const useMediaStore = defineStore('mediaState', () => {
                 if (r * columns + c < stepStart) {
                     continue;
                 }
-                
+
                 const sx = c * width;
                 const sy = r * height;
-                const { data } = sctx.getImageData(sx, sy, width, height);
+                const {data} = sctx.getImageData(sx, sy, width, height);
 
                 for (let i = 3; i < data.length; i += 4) {
                     if (data[i] > 0) {
-                        cells.push({ sx, sy });
+                        cells.push({sx, sy});
                         break;
                     }
                 }
-                
+
                 if (steps && cells.length >= steps) {
                     break;
                 }
             }
-            
+
             if (steps && cells.length >= steps) {
                 break;
             }
@@ -112,7 +118,7 @@ export const useMediaStore = defineStore('mediaState', () => {
             out.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png');
         })
 
-        return URL.createObjectURL(blob);
+        return {src: URL.createObjectURL(blob), width: out.width};
     }
 
     return {

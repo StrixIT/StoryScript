@@ -32,17 +32,34 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
         return feature.currentCue?.animation ?? feature.currentCue?.image;
     }
 
-    const setElement = (el: HTMLImageElement, sprite: Sprite, loaded: HTMLImageElement, setCallBack?: (width: number, height: number) => void, finishCallback?: () => void) => {
+    const setSource = async (el: HTMLImageElement, sprite: Sprite, loaded: HTMLImageElement) => {
+        let spriteWidth: number;
+
+        if (sprite) {
+            const { src, width } = await store.getSingleRowSheet(loaded, sprite);
+            el.src = src;
+            spriteWidth = width;
+        } else {
+            // When we're switching back to a picture, awaiting the decoding prevents the full sprite sheet 
+            // from showing up just before the switch.
+            el.src = loaded.src;
+            await el.decode().catch(() => null);
+        }
+
+        return spriteWidth;
+    }
+
+    const setElement = (el: HTMLImageElement, sprite: Sprite, loaded: HTMLImageElement, sheetWidth?: number, setCallBack?: (width: number, height: number) => void, finishCallback?: () => void) => {
         const factor = isVisualFeature ? scalingFactor.value : 1;
 
         let spriteWidth: number, spriteHeight: number;
-        
+
         if (sprite?.dimensions) {
             const dimensionArray = Array.isArray(sprite.dimensions);
             spriteWidth = dimensionArray ? sprite.dimensions[0] : sprite.dimensions;
             spriteHeight = dimensionArray ? sprite.dimensions[1] : sprite.dimensions;
         }
-        
+
         const width = Math.round((spriteWidth ?? loaded.naturalWidth) * factor);
         const height = Math.round((spriteHeight ?? loaded.naturalHeight) * factor);
 
@@ -55,9 +72,9 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
             el.style.objectFit = 'contain';
             el.style.transform = 'none';
         } else {
+            const steps = sprite.steps ?? sheetWidth / width;
             loaded.width = Math.round(loaded.naturalWidth * factor);
             loaded.height = Math.round(loaded.naturalHeight * factor);
-            const steps = sprite.steps ?? loaded.width / width;
 
             const frames = Array.from({length: steps}, (_, i) => ({
                 objectPosition: `${-i * width}px 0px`
@@ -107,19 +124,13 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
         spriteAnim?.cancel();
         spriteAnim = null;
         const el = spriteRef.value;
-        el.src = sprite ? await store.getSingleRowSheet(loaded, sprite) : loaded.src;
-
-        // When we're switching back to a picture, awaiting the decoding prevents the full sprite sheet 
-        // from showing up just before the switch.
-        if (!sprite) {
-            await el.decode().catch(() => null);
-        }
+        const spriteWidth = await setSource(el, sprite, loaded);
 
         if (id !== generation) {
             return;
         }
 
-        setElement(el, sprite, loaded, (w: number, h: number) => {
+        setElement(el, sprite, loaded, spriteWidth, (w: number, h: number) => {
             width.value = w;
             height.value = h;
         });
@@ -146,9 +157,9 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
         effectAnim?.cancel();
         effectAnim = null;
         const el = effectRef.value;
-        el.src = sprite ? await store.getSingleRowSheet(loaded, sprite) : loaded.src;
+        const spriteWidth = await setSource(el, sprite, loaded);
 
-        setElement(el, sprite, loaded,
+        setElement(el, sprite, loaded, spriteWidth,
             (w, h) => {
                 const offsetTop = height.value / 2 - h / 2;
                 const offsetLeft = width.value / 2 - w / 2;
