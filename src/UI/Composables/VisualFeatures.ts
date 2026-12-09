@@ -180,7 +180,6 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
 
     return {
         location,
-        scalingFactor,
         initFeatures,
         getFeatureClass
     }

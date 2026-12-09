@@ -37,6 +37,8 @@ export class TradeService implements ITradeService {
         if (isPerson) {
             this._activeTrader = this._game.person = person;
             this._game.trade = person.trade;
+            this._game.trade.coords ??= person.coords;
+            this._game.trade.shape ??= person.shape;
             this._game.trade.picture ??= person.picture;
             this._game.trade.cues ??= person.cues;
             this._game.trade.currency = person.currency ?? 0;

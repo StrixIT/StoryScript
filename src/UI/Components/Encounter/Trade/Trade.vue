@@ -5,7 +5,7 @@
                 :title="game.trade.name">
     <div id="trade">
       <sprite :feature="game.trade" class="conversation-picture" />
-      <p class="trade-description">{{ game.trade.text }}</p>
+      <p class="trade-description">{{ game.trade.description }}</p>
       <stock :buyer="game.activeCharacter" :seller="game.trade" :stock="game.trade.buy"></stock>
       <stock :buyer="game.trade" :seller="game.activeCharacter" :stock="game.trade.sell"></stock>
       <p v-if="game.trade.currency !== undefined">

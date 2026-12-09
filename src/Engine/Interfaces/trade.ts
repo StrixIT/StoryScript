@@ -13,11 +13,6 @@ export interface ITrade extends Omit<IFeature, 'name'> {
      * the trade.
      */
     name?: string;
-    
-    /**
-     * The description text of the trade as shown to the player.
-     */
-    text?: string;
 
     /**
      * The amount of credits the trader has in whatever credits are used in the game. When the trader is a person,

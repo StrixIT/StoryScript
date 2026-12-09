@@ -5,7 +5,7 @@ import {IActor} from "./actor";
 /**
  * The player character in the StoryScript game.
  */
-export interface ICharacter extends IActor {
+export interface ICharacter extends Omit<IActor, 'description' | 'interactive' | 'coords' | 'shape'> {
     /**
      * All items the player is carrying in his backpack. Note that equipped items are not in this list.
      */
@@ -31,11 +31,6 @@ export interface ICharacter extends IActor {
      * up in your game rules.
      */
     level?: number;
-
-    /**
-     * The current health of the character, tracked by StoryScript at runtime.
-     */
-    currentHitpoints: number;
     
     /**
      * True when this is the active party character, false otherwise. This is a runtime property managed by StoryScript.

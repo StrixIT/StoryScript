@@ -32,10 +32,22 @@ export function checkAutoplay(game: IGame, value: string) {
     }
 
     const htmlDocumentFromString = parseHtmlDocumentFromString(value).body;
-    value = htmlDocumentFromString.innerHTML;
+    value = correctSources(htmlDocumentFromString);
     value = checkAutoplayProperties(value, htmlDocumentFromString.getElementsByTagName('audio'), game.sounds.playedAudio);
     value = checkAutoplayProperties(value, htmlDocumentFromString.getElementsByTagName('video'), game.sounds.playedAudio);
     return value;
+}
+
+const resourcesPrefix = 'resources/';
+
+function correctSources(htmlDocument: HTMLElement) {
+    htmlDocument.querySelectorAll("[src]").forEach((el) => {
+        const src = el.getAttribute("src");
+        if (!src.startsWith(resourcesPrefix)) {
+            el.setAttribute("src", resourcesPrefix + src);
+        }
+    });
+    return htmlDocument.innerHTML;
 }
 
 const autoplayAttribute = 'autoplay';
@@ -44,10 +56,15 @@ const sourceAttribute = 'src';
 function checkAutoplayProperties(value: string, elements: HTMLCollectionOf<HTMLElement>, playedAudio: string[]) {
     Array.from(elements).forEach(e => {
         const originalText = e.outerHTML;
+        
+        if (!originalText) {
+            return;
+        }
+        
         const source = e.getElementsByTagName('source')[0]?.getAttribute(sourceAttribute)?.toLowerCase()
             ?? e.getAttribute(sourceAttribute)?.toLowerCase();
 
-        if (originalText && source && e.hasAttribute(autoplayAttribute)) {
+        if (source && e.hasAttribute(autoplayAttribute)) {
             if (playedAudio.indexOf(source) < 0) {
                 playedAudio.push(source);
             } else {

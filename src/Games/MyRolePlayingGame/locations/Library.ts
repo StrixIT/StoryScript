@@ -14,7 +14,7 @@ export function Library() {
         ],
         trade: [{
             name: 'Your personal closet',
-            text: 'Do you want to take something out of your closet or put it back in?',
+            description: 'Do you want to take something out of your closet or put it back in?',
             buy: {
                 text: 'Take out of closet',
                 emptyText: 'The closet is empty',
