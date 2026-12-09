@@ -1,5 +1,4 @@
 ﻿import {ICombinable} from './combinations/combinable';
-import {Sprite} from "./sprite";
 import {ICue} from "./cue";
 import {ICueTarget} from "./cueTarget";
 

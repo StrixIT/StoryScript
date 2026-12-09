@@ -308,6 +308,8 @@ export class DataSerializer implements IDataSerializer {
         return true;
     }
 
+    private cueProperties = ['currentCue', 'currentEffect'];
+    
     private readonly skipProperty = (original: any, originalValue: any, key: string, parentKey: string): boolean => {
         return (
             originalValue === undefined
@@ -316,6 +318,8 @@ export class DataSerializer implements IDataSerializer {
             // Use an additional property to identify them, as their names are quite generic.
             || (original[IdProperty] && (key === DescriptionProperty || key === 'descriptions'))
             || (parentKey === 'conversation' && !this.conversationPropertiesToSerialize.includes(key))
+            // Exclude the currentCue and currentEffect properties from features
+            || (this.cueProperties.includes(key))
         );
     }
 

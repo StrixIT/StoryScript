@@ -9,8 +9,7 @@ export function HealingLight() {
 			twinkle: {
 				animation: {
 					sheet: 'candlelight_anim.png',
-					height: 48,
-					width: 48,
+					dimensions: 48,
 					steps: 6,
 					speed: 1,
 				}

@@ -5,19 +5,22 @@ export interface Sprite {
     sheet: string;
 
     /**
-     * The width of each animation frame in pixels.
+     * The dimensions of a single frame. Use a single number if the frames are square, supply
+     * both a width and height when they are not.
      */
-    width: number;
+    dimensions: number | [number, number]
 
     /**
-     * The height of each animation frame in pixels.
+     * The number of frames to display. If you omit this number, the number of steps will be equal to the
+     * amount of non-empty frames in the sprite sheet.
      */
-    height: number;
+    steps?: number;
 
     /**
-     * The number of frames to display.
+     * The number of frames to skip in the sheet before the first frame of the animation is found. Note
+     * that this DOES include the number of empty frames present.
      */
-    steps: number;
+    stepStart?: number;
 
     /**
      * The speed at which to display one iteration through all the animation steps, in seconds. When

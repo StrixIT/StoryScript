@@ -1,5 +1,6 @@
 import {defineStore} from "pinia";
 import {ref} from "vue";
+import {Sprite} from 'storyScript'
 
 /**
  * Creating a single-row sprite sheet and caching converted sheets and preloaded images was done with the help of
@@ -24,7 +25,7 @@ export const useMediaStore = defineStore('mediaState', () => {
             img.src = url;
 
             promise = img.decode().then(() => img).catch((err) => {
-                preloadCache.delete(url); // allow a retry after a failure
+                preloadCache.delete(url);
                 throw err;
             });
 
@@ -33,14 +34,18 @@ export const useMediaStore = defineStore('mediaState', () => {
         return promise;
     }
 
-    const getSingleRowSheet = async (img: HTMLImageElement, columns: number, rows: number): Promise<string> => {
+    const getSingleRowSheet = async (img: HTMLImageElement, sprite: Sprite): Promise<string> => {
         const src = img.src.split('/resources/')[1];
+        const dimensionArray = Array.isArray(sprite.dimensions);
+        const columns = dimensionArray ? sprite.dimensions[0] : sprite.dimensions;
+        const rows = dimensionArray ? sprite.dimensions[1] : sprite.dimensions;
+        
         const key = `${src}|${columns}x${rows}`;
         let promise = stripCache.get(key);
 
         if (!promise) {
-            promise = toSingleRowSheet(img, columns, rows).catch((err) => {
-                stripCache.delete(key); // allow a retry after a failure
+            promise = toSingleRowSheet(img, columns, rows, sprite.steps, sprite.stepStart).catch((err) => {
+                stripCache.delete(key);
                 throw err;
             });
 
@@ -50,7 +55,7 @@ export const useMediaStore = defineStore('mediaState', () => {
         return promise;
     }
 
-    const toSingleRowSheet = async (img: HTMLImageElement, width: number, height: number): Promise<string> => {
+    const toSingleRowSheet = async (img: HTMLImageElement, width: number, height: number, steps?: number, stepStart?: number): Promise<string> => {
         const totalWidth = img.naturalWidth;
         const totalHeight = img.naturalHeight;
         const columns = totalWidth / width;
@@ -68,6 +73,10 @@ export const useMediaStore = defineStore('mediaState', () => {
 
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < columns; c++) {
+                if (r * columns + c < stepStart) {
+                    continue;
+                }
+                
                 const sx = c * width;
                 const sy = r * height;
                 const { data } = sctx.getImageData(sx, sy, width, height);
@@ -78,6 +87,14 @@ export const useMediaStore = defineStore('mediaState', () => {
                         break;
                     }
                 }
+                
+                if (steps && cells.length >= steps) {
+                    break;
+                }
+            }
+            
+            if (steps && cells.length >= steps) {
+                break;
             }
         }
 

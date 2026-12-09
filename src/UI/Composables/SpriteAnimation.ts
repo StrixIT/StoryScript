@@ -34,8 +34,17 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
 
     const setElement = (el: HTMLImageElement, sprite: Sprite, loaded: HTMLImageElement, setCallBack?: (width: number, height: number) => void, finishCallback?: () => void) => {
         const factor = isVisualFeature ? scalingFactor.value : 1;
-        const width = Math.round((sprite?.width ?? loaded.naturalWidth) * factor);
-        const height = Math.round((sprite?.height ?? loaded.naturalHeight) * factor);
+
+        let spriteWidth: number, spriteHeight: number;
+        
+        if (sprite?.dimensions) {
+            const dimensionArray = Array.isArray(sprite.dimensions);
+            spriteWidth = dimensionArray ? sprite.dimensions[0] : sprite.dimensions;
+            spriteHeight = dimensionArray ? sprite.dimensions[1] : sprite.dimensions;
+        }
+        
+        const width = Math.round((spriteWidth ?? loaded.naturalWidth) * factor);
+        const height = Math.round((spriteHeight ?? loaded.naturalHeight) * factor);
 
         setCallBack?.(width, height);
 
@@ -98,7 +107,7 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
         spriteAnim?.cancel();
         spriteAnim = null;
         const el = spriteRef.value;
-        el.src = sprite ? await store.getSingleRowSheet(loaded, sprite.width, sprite.height) : loaded.src;
+        el.src = sprite ? await store.getSingleRowSheet(loaded, sprite) : loaded.src;
 
         // When we're switching back to a picture, awaiting the decoding prevents the full sprite sheet 
         // from showing up just before the switch.
@@ -137,7 +146,7 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
         effectAnim?.cancel();
         effectAnim = null;
         const el = effectRef.value;
-        el.src = sprite ? await store.getSingleRowSheet(loaded, sprite.width, sprite.height) : loaded.src;
+        el.src = sprite ? await store.getSingleRowSheet(loaded, sprite) : loaded.src;
 
         setElement(el, sprite, loaded,
             (w, h) => {
