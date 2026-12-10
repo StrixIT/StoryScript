@@ -3,7 +3,7 @@
     <div class="box-title" v-html="texts.format(texts.youAreHere, [location.name])"></div>
     <div id="visual-features" ref="location-features">
       <img :alt="location.name" :src="`resources/${location.features.collectionPicture}`" :usemap="'#' + location.id"
-           @load="initFeatures()">
+           ref="features-image">
       <map :name="location.id">
         <area v-for="feature of location.features" :id="`feature-area-${feature.id}`" :alt="feature.name"
               :class="getFeatureClass(feature)" :coords="feature.coords"
@@ -14,7 +14,9 @@
                 :is-visual-feature="true"
                 :class="getFeatureClass(feature)"
                 class="feature-picture feature-cursor"
-                @click="game.combinations.tryCombine(feature)"></sprite>
+                @click="game.combinations.tryCombine(feature)"
+                @ready="onSpriteReady"
+                @resize="onResized"></sprite>
       </div>
     </div>
   </div>
@@ -28,7 +30,8 @@ const store = useStateStore();
 const {game} = storeToRefs(store);
 const {texts} = store.services;
 
-const imageRef = useTemplateRef('location-features');
-const {location, initFeatures, getFeatureClass} = useVisualFeatures(imageRef);
+const containerRef = useTemplateRef('location-features');
+const imageRef = useTemplateRef('features-image');
+const {location, getFeatureClass, onSpriteReady, onResized} = useVisualFeatures(containerRef, imageRef);
 
 </script>

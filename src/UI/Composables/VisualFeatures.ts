@@ -1,16 +1,16 @@
-import {computed, onMounted, onUnmounted, onUpdated, Ref, watch} from "vue";
+import {computed, nextTick, onMounted, onUnmounted, onUpdated, Ref, watch} from "vue";
 import {useStateStore} from "ui/StateStore";
 import {useMediaStore} from "ui/mediaStore";
 import {storeToRefs} from "pinia";
 import {isTouchDevice} from 'src/constants';
 import {IFeature} from "storyScript";
 
-export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
+export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, featureImage: Ref<HTMLImageElement>) {
     const stateStore = useStateStore();
     const mediaStore = useMediaStore();
     
     const {game, defaultCombination, combinationCursor,} = storeToRefs(stateStore);
-    const {scalingFactor} = storeToRefs(mediaStore);
+    const {scalingFactor, scalingFactorVersion} = storeToRefs(mediaStore);
 
     const location = computed(() => game.value.currentLocation);
     const locationImageOriginalWidth = new Map<string, number>();
@@ -18,6 +18,10 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
     const locationId = computed(() => game.value.currentLocation.id);
     const combinationPicture = computed(() => game.value.combinations.activeCombination?.selectedCombinationAction?.picture ?? defaultCombination.value?.picture);
 
+    let readyCount = 0;
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+    let round = null; // { version, count, resolve }
+    
     const calculateFactor = () => {
         if (!locationFeatures.value) {
             return;
@@ -28,14 +32,43 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
     }
 
     const resizeListener = async () => {
-        const oldFactor = scalingFactor.value;
-        calculateFactor();
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(async () => {
+            const oldFactor = scalingFactor.value;
+            calculateFactor();
+    
+            if (scalingFactor.value !== oldFactor) {
+                const spritesResized = new Promise((resolve) => {
+                    round = { version: scalingFactorVersion.value, count: 0, resolve };
+                });
+    
+                await spritesResized;
+                await prepareFeatures();
+            }
+        }, 150);
+    };
 
-        if (scalingFactor.value !== oldFactor) {
-            await prepareFeatures();
+    const onSpriteReady = async () => {
+        if (++readyCount === location.value.features.length) {
+            await featureImage.value.decode().catch(() => null);
+            await initFeatures();
         }
     };
 
+    /**
+     * Callback for sprites once they resized.
+     * @param version
+     */
+    const onResized = (version) => {
+        if (!round || round.version !== version) {
+            return;
+        }
+        
+        if (++round.count === location.value.features.length) {
+            round.resolve();
+        }
+    };
+    
     onMounted(() => {
         window.addEventListener('resize', resizeListener);
     });
@@ -67,25 +100,21 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
         if (!locationFeatures.value) {
             return;
         }
-
-        const locationImages = Array.from(locationFeatures.value.querySelectorAll('img.sprite-img') ?? []) as HTMLImageElement[];
-        await Promise.all(locationImages.filter(i => i.src)
-            .map(i => i.decode().catch(() => null)));
         
         // Reposition areas and images for features and add symbols for the active combination.
         const areas = Array.from(locationFeatures.value.querySelectorAll('area'));
 
-        areas.forEach(a => {
-            const featureId = a.id.split('-')[2];
+        for (const area of areas) {
+            const featureId = area.id.split('-')[2];
             const areaKey = `${locationId.value}-${featureId}`;
 
             if (!areaOriginalCoordinates.has(areaKey)) {
-                areaOriginalCoordinates.set(areaKey, a.coords);
+                areaOriginalCoordinates.set(areaKey, area.coords);
             }
 
             const originalCoords = areaOriginalCoordinates.get(areaKey);
             const calculatedCoords = originalCoords.split(',').map(c => Math.round(parseInt(c.trim()) * scalingFactor.value));
-            a.coords = calculatedCoords.join(',');
+            area.coords = calculatedCoords.join(',');
 
             // Calculate the center of the area to place a symbol later on.
             let totalX = 0, totalY = 0;
@@ -96,7 +125,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
 
             const avgX = Math.round(totalX / (calculatedCoords.length / 2));
             const avgY = Math.round(totalY / (calculatedCoords.length / 2));
-            a.dataset.imageCoords = `${avgX},${avgY}`;
+            area.dataset.imageCoords = `${avgX},${avgY}`;
             positionFeatureImage(featureId, avgX, avgY);
 
             // We need a timeout here to allow the DOM to update so we can get the updated coordinates for
@@ -104,7 +133,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
             setTimeout(() => {
                 setCombinationSymbols();
             });
-        });
+        }
     }
 
     const positionFeatureImage = (featureId: string, x: number, y: number) => {
@@ -180,7 +209,8 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>) {
 
     return {
         location,
-        initFeatures,
+        onResized,
+        onSpriteReady,
         getFeatureClass
     }
 }

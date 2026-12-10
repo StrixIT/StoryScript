@@ -3,15 +3,19 @@ import {IFeature, Sprite} from 'storyScript';
 import {storeToRefs} from "pinia";
 import {useMediaStore} from "ui/mediaStore";
 
-export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: Ref<HTMLImageElement>, feature: IFeature, isVisualFeature: boolean) {
+export function useSpriteAnimation(
+    spriteRef: Ref<HTMLImageElement>, 
+    effectRef: Ref<HTMLImageElement>, 
+    feature: IFeature, 
+    isVisualFeature: boolean,
+    onResize: (version: number) => void) {
     /**
      * This composable was build with the help of Claude Haiku 5.5. It was helpful in making a single <img /> element
      * work to display both a picture and an animation.
      */
     const store = useMediaStore();
-    const {scalingFactor} = storeToRefs(store);
-
-    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+    const {scalingFactor, scalingFactorVersion} = storeToRefs(store);
+    
     let generation = 0;
     let spriteAnim: Animation | null = null;
     let effectAnim: Animation | null = null;
@@ -181,13 +185,19 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
     }, {immediate: true});
 
     if (isVisualFeature) {
-        watch(scalingFactor, async () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(apply, 150);
-        }, {immediate: true});
+        watch(scalingFactorVersion, async (version) => {
+            await apply();
+            onResize?.(version);
+        });
     }
 
-    onMounted(apply);
+    let resolveReady: Function;
+    const ready = new Promise((resolve) => (resolveReady = resolve));
+    
+    onMounted(async () => {
+        await apply();
+        resolveReady();
+    });
 
     onBeforeUnmount(() => {
         generation++;
@@ -196,6 +206,7 @@ export function useSpriteAnimation(spriteRef: Ref<HTMLImageElement>, effectRef: 
 
     return {
         width,
-        height
+        height,
+        ready
     }
 }

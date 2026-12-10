@@ -11,9 +11,12 @@ import {IFeature} from "storyScript";
 import {useTemplateRef} from "vue";
 import {useSpriteAnimation} from "src/UI";
 
+const emit = defineEmits(['ready']);
+
 const props = defineProps<{
-  isVisualFeature?: boolean;
   feature: IFeature;
+  isVisualFeature?: boolean;
+  onResize?: (version: number) => void;
 }>();
 
 const spriteElement = useTemplateRef<HTMLImageElement>('sprite');
@@ -21,8 +24,11 @@ const effectElement = useTemplateRef<HTMLImageElement>('effect');
 
 const {
   width,
-  height
-} = useSpriteAnimation(spriteElement, effectElement, props.feature, props.isVisualFeature);
+  height,
+  ready
+} = useSpriteAnimation(spriteElement, effectElement, props.feature, props.isVisualFeature, props.onResize);
+
+ready.then(() => emit('ready', props.feature.id));
 
 </script>
 <style scoped>
