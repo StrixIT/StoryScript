@@ -413,23 +413,25 @@ function correctSources(htmlDocument: HTMLElement): HTMLElement {
 function loadDescriptions(location: ICompiledLocation): void {
     location.descriptions = {};
     const nodes = getParsedDocument(DescriptionProperty, location.description);
+    
+    if (nodes) {
+        for (const element of nodes) {
+            const nameAttribute = element.attributes['name']?.nodeValue;
+            const name = nameAttribute || 'default';
 
-    for (const element of nodes) {
-        const nameAttribute = element.attributes['name']?.nodeValue;
-        const name = nameAttribute || 'default';
+            if (location.descriptions[name]) {
+                throw new Error('There is already a description with name ' + name + ' for location ' + location.id + '.');
+            }
 
-        if (location.descriptions[name]) {
-            throw new Error('There is already a description with name ' + name + ' for location ' + location.id + '.');
+            location.descriptions[name] = element.innerHTML;
         }
-
-        location.descriptions[name] = element.innerHTML;
     }
-
+    
     location.description = null;
 }
 
 function processVisualFeatures(location: ICompiledLocation): void {
-    const visualFeatureNode = getParsedDocument('visual-features', location.description)[0]
+    const visualFeatureNode = getParsedDocument('visual-features', location.description)?.[0];
 
     if (visualFeatureNode) {
         location.features ??= [];
