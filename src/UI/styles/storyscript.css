@@ -366,6 +366,10 @@ button.restart {
     display: inline-block;
 }
 
+.combination-symbol {
+    z-index: 30;
+}
+
 #highscores {
     margin-top: 20px;
 }

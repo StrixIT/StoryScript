@@ -11,9 +11,19 @@ export const useMediaStore = defineStore('mediaState', () => {
     const preloadCache = new Map<string, Promise<HTMLImageElement>>();
 
     const scalingFactor = ref(1);
+    const scalingIteration = ref(0);
 
+    const nextScalingIteration = () => {
+        scalingIteration.value += 1;
+    }
+    
     const setScalingFactor = (factor: number) => {
-        scalingFactor.value = factor;
+        if (scalingFactor.value !== factor) {
+            scalingFactor.value = factor;
+            nextScalingIteration();
+        } else if (scalingIteration.value === 0) {
+            nextScalingIteration();
+        }
     }
 
     const preloadImage = (url: string): Promise<HTMLImageElement> => {
@@ -123,7 +133,9 @@ export const useMediaStore = defineStore('mediaState', () => {
 
     return {
         scalingFactor,
+        scalingIteration,
         setScalingFactor,
+        nextScalingIteration,
         preloadImage,
         getSingleRowSheet
     }
