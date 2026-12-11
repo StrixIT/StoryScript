@@ -8,7 +8,7 @@ export function useSpriteAnimation(
     effectRef: Ref<HTMLImageElement>, 
     feature: IFeature, 
     isVisualFeature: boolean,
-    onReady: (version: number) => void) {
+    onReady: (iteration: number) => void) {
     /**
      * This composable was build with the help of Claude Haiku 5.5. It was helpful in making a single <img /> element
      * work to display both a picture and an animation.
@@ -105,6 +105,8 @@ export function useSpriteAnimation(
             };
         }
 
+        // Sprites that are used in visual features don't show themselves so their visibility can be controlled
+        // by the visual features. This is used to hide sprites when resizing.
         if (!isVisualFeature) {
             el.style.visibility = 'visible';
         }

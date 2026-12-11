@@ -13,7 +13,7 @@ import {useSpriteAnimation} from "src/UI";
 
 const props = defineProps<{
   feature: IFeature;
-  onReady?: (version: number) => void;
+  onReady?: (iteration: number) => void;
 }>();
 
 const isVisualFeature = Boolean(props.onReady);

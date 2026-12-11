@@ -8,7 +8,7 @@ import {IFeature} from "storyScript";
 export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, featureImage: Ref<HTMLImageElement>) {
     const stateStore = useStateStore();
     const mediaStore = useMediaStore();
-    
+
     const {game, defaultCombination, combinationCursor} = storeToRefs(stateStore);
     const {scalingFactor, scalingIteration} = storeToRefs(mediaStore);
 
@@ -17,7 +17,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     const areaOriginalCoordinates = new Map<string, string>();
     const locationId = computed(() => game.value.currentLocation.id);
     const combinationPicture = computed(() => game.value.combinations.activeCombination?.selectedCombinationAction?.picture ?? defaultCombination.value?.picture);
-    
+
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     let round: { iteration: number, count: number, resolve: (value?: unknown) => void } = null;
 
@@ -37,12 +37,12 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
 
     const spritesReady = async () => {
         const readyPromise = new Promise((resolve) => {
-            round = { iteration: scalingIteration.value, count: 0, resolve };
+            round = {iteration: scalingIteration.value, count: 0, resolve};
         });
 
         await readyPromise;
     }
-    
+
     const calculateFactor = () => {
         if (!locationFeatures.value) {
             return;
@@ -51,7 +51,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         const mainImage = locationFeatures.value.querySelector('img');
         mediaStore.setScalingFactor(mainImage.width / locationImageOriginalWidth.get(game.value.currentLocation.id));
     }
-    
+
     const update = async () => {
         const oldFactor = scalingFactor.value;
         const iteration = scalingIteration.value;
@@ -64,9 +64,9 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     }
 
     const resizeListener = async () => {
-        const spriteContainers = Array.from(locationFeatures.value.querySelectorAll('img.sprite-img')) as HTMLImageElement[];
+        const spriteContainers = Array.from(locationFeatures.value.querySelectorAll('img.sprite-img, img.combination-symbol')) as HTMLImageElement[];
         spriteContainers.forEach(c => c.style.visibility = 'hidden');
-        
+
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(async () => {
             await update();
@@ -76,11 +76,11 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     onMounted(async () => {
         window.addEventListener('resize', resizeListener);
         await featureImage.value.decode().catch(() => null);
-        
+
         if (!locationImageOriginalWidth.has(locationId.value)) {
             locationImageOriginalWidth.set(locationId.value, featureImage.value.naturalWidth);
         }
-        
+
         await update();
     });
 
@@ -90,11 +90,11 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
 
     onUpdated(async () => {
         await featureImage.value.decode().catch(() => null);
-        
+
         if (!locationImageOriginalWidth.has(locationId.value)) {
             locationImageOriginalWidth.set(locationId.value, featureImage.value.naturalWidth);
         }
-        
+
         mediaStore.nextScalingIteration();
         await spritesReady();
         await prepareFeatures();
@@ -108,7 +108,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         if (!locationFeatures.value) {
             return;
         }
-        
+
         // Reposition areas and images for features and add symbols for the active combination.
         const areas = Array.from(locationFeatures.value.querySelectorAll('area'));
 
@@ -135,12 +135,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
             const avgY = Math.round(totalY / (calculatedCoords.length / 2));
             area.dataset.imageCoords = `${avgX},${avgY}`;
             positionFeatureImage(featureId, avgX, avgY);
-
-            // We need a timeout here to allow the DOM to update so we can get the updated coordinates for
-            // the symbols from the area data attributes.
-            setTimeout(() => {
-                setCombinationSymbols();
-            });
+            setCombinationSymbols();
         }
     }
 
@@ -159,11 +154,15 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         }
 
         const featureImage = featureContainer.querySelector('img');
-        const naturalDimensions = featureImage.dataset.dimensions?.split(',').map(c => parseInt(c))
+        const naturalDimensions = featureImage.dataset.dimensions.split(',').map(c => parseInt(c));
         const top = Math.round(y - Math.round(naturalDimensions[1] * scalingFactor.value) / 2);
         const left = Math.round(x - Math.round(naturalDimensions[0] * scalingFactor.value) / 2);
         featureContainer.style.top = top + 'px';
         featureContainer.style.left = left + 'px';
+
+        // Sprites that are used in visual features don't show themselves so their visibility can be controlled
+        // by the visual features. This is used to hide sprites when resizing. Show the sprite now that we can
+        // be sure it is positioned correctly.
         featureImage.style.visibility = 'visible';
     }
 
