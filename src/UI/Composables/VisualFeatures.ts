@@ -89,6 +89,12 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     })
 
     onUpdated(async () => {
+        await featureImage.value.decode().catch(() => null);
+        
+        if (!locationImageOriginalWidth.has(locationId.value)) {
+            locationImageOriginalWidth.set(locationId.value, featureImage.value.naturalWidth);
+        }
+        
         mediaStore.nextScalingIteration();
         await spritesReady();
         await prepareFeatures();
@@ -153,8 +159,9 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         }
 
         const featureImage = featureContainer.querySelector('img');
-        const top = Math.round(y - Math.round(featureImage.height * scalingFactor.value) / 2);
-        const left = Math.round(x - Math.round(featureImage.width * scalingFactor.value) / 2);
+        const naturalDimensions = featureImage.dataset.dimensions?.split(',').map(c => parseInt(c))
+        const top = Math.round(y - Math.round(naturalDimensions[1] * scalingFactor.value) / 2);
+        const left = Math.round(x - Math.round(naturalDimensions[0] * scalingFactor.value) / 2);
         featureContainer.style.top = top + 'px';
         featureContainer.style.left = left + 'px';
         featureImage.style.visibility = 'visible';

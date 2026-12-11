@@ -63,9 +63,12 @@ export function useSpriteAnimation(
             spriteWidth = dimensionArray ? sprite.dimensions[0] : sprite.dimensions;
             spriteHeight = dimensionArray ? sprite.dimensions[1] : sprite.dimensions;
         }
-
-        const width = Math.round((spriteWidth ?? loaded.naturalWidth) * factor);
-        const height = Math.round((spriteHeight ?? loaded.naturalHeight) * factor);
+        
+        const naturalWidth = spriteWidth ?? loaded.naturalWidth;
+        const naturalHeight = spriteHeight ?? loaded.naturalHeight;
+        const width = Math.round(naturalWidth * factor);
+        const height = Math.round(naturalHeight * factor);
+        el.dataset.dimensions = `${naturalWidth},${naturalHeight}`;
 
         setCallBack?.(width, height);
 
