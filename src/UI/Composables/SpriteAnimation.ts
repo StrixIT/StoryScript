@@ -8,7 +8,7 @@ export function useSpriteAnimation(
     effectRef: Ref<HTMLImageElement>, 
     feature: IFeature, 
     isVisualFeature: boolean,
-    onResize: (version: number) => void) {
+    onReady: (version: number) => void) {
     /**
      * This composable was build with the help of Claude Haiku 5.5. It was helpful in making a single <img /> element
      * work to display both a picture and an animation.
@@ -180,23 +180,19 @@ export function useSpriteAnimation(
         await apply();
     }, {immediate: true});
 
-    watch(() => [feature?.currentEffect], async (newValue) => {
+    watch(() => [feature?.currentEffect], async () => {
         await applyEffect();
     }, {immediate: true});
 
     if (isVisualFeature) {
         watch(scalingFactorVersion, async (version) => {
             await apply();
-            onResize?.(version);
+            onReady?.(version);
         });
     }
-
-    let resolveReady: Function;
-    const ready = new Promise((resolve) => (resolveReady = resolve));
     
     onMounted(async () => {
         await apply();
-        resolveReady();
     });
 
     onBeforeUnmount(() => {
@@ -206,7 +202,6 @@ export function useSpriteAnimation(
 
     return {
         width,
-        height,
-        ready
+        height
     }
 }

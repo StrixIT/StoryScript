@@ -1,4 +1,4 @@
-import {computed, nextTick, onMounted, onUnmounted, onUpdated, Ref, watch} from "vue";
+import {computed, onMounted, onUnmounted, onUpdated, Ref, watch} from "vue";
 import {useStateStore} from "ui/StateStore";
 import {useMediaStore} from "ui/mediaStore";
 import {storeToRefs} from "pinia";
@@ -17,10 +17,31 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     const areaOriginalCoordinates = new Map<string, string>();
     const locationId = computed(() => game.value.currentLocation.id);
     const combinationPicture = computed(() => game.value.combinations.activeCombination?.selectedCombinationAction?.picture ?? defaultCombination.value?.picture);
-
-    let readyCount = 0;
+    
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     let round = null; // { version, count, resolve }
+
+    /**
+     * Callback for sprites to report back once they are done updating.
+     * @param version The scaling factor version for this round of updates.
+     */
+    const onReady = (version: number) => {
+        if (!round || round.version !== version) {
+            return;
+        }
+
+        if (++round.count === location.value.features.length) {
+            round.resolve();
+        }
+    };
+
+    const spritesReady = async () => {
+        const readyPromise = new Promise((resolve) => {
+            round = { version: scalingFactorVersion.value, count: 0, resolve };
+        });
+
+        await readyPromise;
+    }
     
     const calculateFactor = () => {
         if (!locationFeatures.value) {
@@ -30,47 +51,34 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         const mainImage = locationFeatures.value.querySelector('img');
         mediaStore.setScalingFactor(mainImage.width / locationImageOriginalWidth.get(game.value.currentLocation.id));
     }
+    
+    const update = async () => {
+        const oldFactor = scalingFactor.value;
+        const version = scalingFactorVersion.value;
+        calculateFactor();
+
+        if (scalingFactor.value !== oldFactor || version === 0) {
+            await spritesReady();
+            await prepareFeatures();
+        }
+    }
 
     const resizeListener = async () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(async () => {
-            const oldFactor = scalingFactor.value;
-            calculateFactor();
-    
-            if (scalingFactor.value !== oldFactor) {
-                const spritesResized = new Promise((resolve) => {
-                    round = { version: scalingFactorVersion.value, count: 0, resolve };
-                });
-    
-                await spritesResized;
-                await prepareFeatures();
-            }
+            await update();
         }, 150);
     };
-
-    const onSpriteReady = async () => {
-        if (++readyCount === location.value.features.length) {
-            await featureImage.value.decode().catch(() => null);
-            await initFeatures();
-        }
-    };
-
-    /**
-     * Callback for sprites once they resized.
-     * @param version
-     */
-    const onResized = (version) => {
-        if (!round || round.version !== version) {
-            return;
+    
+    onMounted(async () => {
+        window.addEventListener('resize', resizeListener);
+        await featureImage.value.decode().catch(() => null);
+        
+        if (!locationImageOriginalWidth.has(locationId.value)) {
+            locationImageOriginalWidth.set(locationId.value, featureImage.value.naturalWidth);
         }
         
-        if (++round.count === location.value.features.length) {
-            round.resolve();
-        }
-    };
-    
-    onMounted(() => {
-        window.addEventListener('resize', resizeListener);
+        await update();
     });
 
     onUnmounted(() => {
@@ -84,17 +92,6 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     watch(() => game.value.combinations.activeCombination, () => setCombinationSymbols());
 
     const getFeatureClass = (feature: IFeature) => feature.interactive === false ? '' : 'feature-cursor';
-
-    const initFeatures = async () => {
-        const mainImage = locationFeatures.value?.querySelector('img');
-
-        if (!locationImageOriginalWidth.has(locationId.value)) {
-            locationImageOriginalWidth.set(locationId.value, mainImage.naturalWidth);
-        }
-
-        calculateFactor();
-        await prepareFeatures();
-    }
 
     const prepareFeatures = async () => {
         if (!locationFeatures.value) {
@@ -209,8 +206,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
 
     return {
         location,
-        onResized,
-        onSpriteReady,
+        onReady,
         getFeatureClass
     }
 }

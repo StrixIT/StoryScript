@@ -11,12 +11,10 @@
       </map>
       <div v-for="feature of location.features" :key="feature.id">
         <sprite :feature="feature"
-                :is-visual-feature="true"
                 :class="getFeatureClass(feature)"
                 class="feature-picture feature-cursor"
                 @click="game.combinations.tryCombine(feature)"
-                @ready="onSpriteReady"
-                @resize="onResized"></sprite>
+                @ready="onReady"></sprite>
       </div>
     </div>
   </div>
@@ -32,6 +30,6 @@ const {texts} = store.services;
 
 const containerRef = useTemplateRef('location-features');
 const imageRef = useTemplateRef('features-image');
-const {location, getFeatureClass, onSpriteReady, onResized} = useVisualFeatures(containerRef, imageRef);
+const {location, getFeatureClass, onReady} = useVisualFeatures(containerRef, imageRef);
 
 </script>

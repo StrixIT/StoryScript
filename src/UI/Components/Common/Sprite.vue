@@ -1,6 +1,6 @@
 <template>
   <div :id="`feature-${feature.id ?? feature.name}`"
-       :style="{ position: props.isVisualFeature ? 'absolute': 'relative', width: `${width}px`, height: `${height}px` }"
+       :style="{ position: isVisualFeature ? 'absolute': 'relative', width: `${width}px`, height: `${height}px` }"
        class="sprite-viewport">
     <img ref="sprite" :alt="feature.name" class="sprite-img"/>
     <img ref="effect" :alt="feature.currentEffect?.name" class="effect-img"/>
@@ -11,24 +11,19 @@ import {IFeature} from "storyScript";
 import {useTemplateRef} from "vue";
 import {useSpriteAnimation} from "src/UI";
 
-const emit = defineEmits(['ready']);
-
 const props = defineProps<{
   feature: IFeature;
-  isVisualFeature?: boolean;
-  onResize?: (version: number) => void;
+  onReady?: (version: number) => void;
 }>();
 
+const isVisualFeature = Boolean(props.onReady);
 const spriteElement = useTemplateRef<HTMLImageElement>('sprite');
 const effectElement = useTemplateRef<HTMLImageElement>('effect');
 
 const {
   width,
   height,
-  ready
-} = useSpriteAnimation(spriteElement, effectElement, props.feature, props.isVisualFeature, props.onResize);
-
-ready.then(() => emit('ready', props.feature.id));
+} = useSpriteAnimation(spriteElement, effectElement, props.feature, isVisualFeature, props.onReady);
 
 </script>
 <style scoped>
