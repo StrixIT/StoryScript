@@ -136,7 +136,7 @@ export function buildEntities(definitions: IDefinitions): Record<string, Record<
 
             compiledEntity.id = actualId;
             _registeredIds.set(entityKey, compiledEntity.id);
-            parseDescriptionData(compiledEntity);
+            setupEntity(compiledEntity);
             registerEntity(compiledEntity);
         });
     });
@@ -366,15 +366,22 @@ function CreateObject<T>(entity: T, type: string, id?: string) {
 
     if (id) {
         compiledEntity.id = id;
-        parseDescriptionData(compiledEntity);
+        setupEntity(compiledEntity);
     }
 
     return <T><unknown>compiledEntity;
 }
 
-function parseDescriptionData(entity: any) {
+function setupEntity(entity: any) {
     if (entity.description) {
-        loadPictureFromDescription(entity, entity.description);
+        const parsedDescription = correctSources(parseHtmlDocumentFromString(entity.description).body);
+        const pictureElement = parsedDescription.getElementsByClassName('picture')[0];
+        const pictureSrc = pictureElement?.getAttribute('src');
+        entity.description = parsedDescription.innerHTML;
+        
+        if (pictureSrc) {
+            entity.picture = pictureSrc;
+        }
     }
 
     if (entity.type === 'location') {
@@ -384,14 +391,23 @@ function parseDescriptionData(entity: any) {
     }
 }
 
-function loadPictureFromDescription(entity: any, description: string): void {
-    const htmlDoc = parseHtmlDocumentFromString(description);
-    const pictureElement = htmlDoc.getElementsByClassName('picture')[0];
-    const pictureSrc = pictureElement?.getAttribute('src');
+const resourcesPrefix = 'resources/';
 
-    if (pictureSrc) {
-        entity.picture = pictureSrc;
-    }
+function correctSources(htmlDocument: HTMLElement): HTMLElement {
+    htmlDocument.querySelectorAll("[src]").forEach((el) => {
+        const src = el.getAttribute("src");
+        let isRelativeUrl = true;
+        
+        try {
+            new URL(src);
+            isRelativeUrl = false;
+        } catch {}
+        
+        if (isRelativeUrl && !src.startsWith(resourcesPrefix)) {
+            el.setAttribute("src", resourcesPrefix + src);
+        }
+    });
+    return htmlDocument;
 }
 
 function loadDescriptions(location: ICompiledLocation): void {

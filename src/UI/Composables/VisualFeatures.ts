@@ -75,6 +75,11 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     
     onMounted(async () => {
         window.addEventListener('resize', resizeListener);
+        
+        if (!featureImage.value) {
+            return;
+        }
+        
         await featureImage.value.decode().catch(() => null);
 
         if (!locationImageOriginalWidth.has(locationId.value)) {
@@ -89,6 +94,10 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     })
 
     onUpdated(async () => {
+        if (!featureImage.value) {
+            return;
+        }
+        
         await featureImage.value.decode().catch(() => null);
 
         if (!locationImageOriginalWidth.has(locationId.value)) {
@@ -167,12 +176,12 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     }
 
     const setCombinationSymbols = () => {
-        if (!isTouchDevice) {
+        if (!isTouchDevice || !locationFeatures.value) {
             return;
         }
 
-        const areas = Array.from(locationFeatures.value?.querySelectorAll('area'));
-        const existingSymbols = Array.from(locationFeatures.value?.querySelectorAll('.combination-symbol'));
+        const areas = Array.from(locationFeatures.value.querySelectorAll('area'));
+        const existingSymbols = Array.from(locationFeatures.value.querySelectorAll('.combination-symbol'));
 
         existingSymbols?.forEach(s => {
             const symbolImage = s as HTMLImageElement;

@@ -32,22 +32,10 @@ export function checkAutoplay(game: IGame, value: string) {
     }
 
     const htmlDocumentFromString = parseHtmlDocumentFromString(value).body;
-    value = correctSources(htmlDocumentFromString);
+    value = htmlDocumentFromString.innerHTML;
     value = checkAutoplayProperties(value, htmlDocumentFromString.getElementsByTagName('audio'), game.sounds.playedAudio);
     value = checkAutoplayProperties(value, htmlDocumentFromString.getElementsByTagName('video'), game.sounds.playedAudio);
     return value;
-}
-
-const resourcesPrefix = 'resources/';
-
-function correctSources(htmlDocument: HTMLElement) {
-    htmlDocument.querySelectorAll("[src]").forEach((el) => {
-        const src = el.getAttribute("src");
-        if (!src.startsWith(resourcesPrefix)) {
-            el.setAttribute("src", resourcesPrefix + src);
-        }
-    });
-    return htmlDocument.innerHTML;
 }
 
 const autoplayAttribute = 'autoplay';
