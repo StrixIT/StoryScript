@@ -9,8 +9,8 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     const stateStore = useStateStore();
     const mediaStore = useMediaStore();
     
-    const {game, defaultCombination, combinationCursor,} = storeToRefs(stateStore);
-    const {scalingFactor, scalingFactorVersion} = storeToRefs(mediaStore);
+    const {game, defaultCombination, combinationCursor} = storeToRefs(stateStore);
+    const {scalingFactor, scalingIteration} = storeToRefs(mediaStore);
 
     const location = computed(() => game.value.currentLocation);
     const locationImageOriginalWidth = new Map<string, number>();
@@ -19,14 +19,14 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     const combinationPicture = computed(() => game.value.combinations.activeCombination?.selectedCombinationAction?.picture ?? defaultCombination.value?.picture);
     
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
-    let round = null; // { version, count, resolve }
+    let round: { iteration: number, count: number, resolve: (value?: unknown) => void } = null;
 
     /**
      * Callback for sprites to report back once they are done updating.
-     * @param version The scaling factor version for this round of updates.
+     * @param iteration The iteration number for this round of updates.
      */
-    const onReady = (version: number) => {
-        if (!round || round.version !== version) {
+    const onReady = (iteration: number) => {
+        if (!round || round.iteration !== iteration) {
             return;
         }
 
@@ -37,7 +37,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
 
     const spritesReady = async () => {
         const readyPromise = new Promise((resolve) => {
-            round = { version: scalingFactorVersion.value, count: 0, resolve };
+            round = { iteration: scalingIteration.value, count: 0, resolve };
         });
 
         await readyPromise;
@@ -54,16 +54,19 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     
     const update = async () => {
         const oldFactor = scalingFactor.value;
-        const version = scalingFactorVersion.value;
+        const iteration = scalingIteration.value;
         calculateFactor();
 
-        if (scalingFactor.value !== oldFactor || version === 0) {
+        if (scalingFactor.value !== oldFactor || iteration === 0) {
             await spritesReady();
             await prepareFeatures();
         }
     }
 
     const resizeListener = async () => {
+        const spriteContainers = Array.from(locationFeatures.value.querySelectorAll('img.sprite-img')) as HTMLImageElement[];
+        spriteContainers.forEach(c => c.style.visibility = 'hidden');
+        
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(async () => {
             await update();
@@ -86,6 +89,8 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     })
 
     onUpdated(async () => {
+        mediaStore.nextScalingIteration();
+        await spritesReady();
         await prepareFeatures();
     });
 
@@ -152,6 +157,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         const left = Math.round(x - Math.round(featureImage.width * scalingFactor.value) / 2);
         featureContainer.style.top = top + 'px';
         featureContainer.style.left = left + 'px';
+        featureImage.style.visibility = 'visible';
     }
 
     const setCombinationSymbols = () => {

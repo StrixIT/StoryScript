@@ -14,7 +14,7 @@ export function useSpriteAnimation(
      * work to display both a picture and an animation.
      */
     const store = useMediaStore();
-    const {scalingFactor, scalingFactorVersion} = storeToRefs(store);
+    const {scalingFactor, scalingIteration} = storeToRefs(store);
     
     let generation = 0;
     let spriteAnim: Animation | null = null;
@@ -102,7 +102,9 @@ export function useSpriteAnimation(
             };
         }
 
-        el.style.visibility = 'visible';
+        if (!isVisualFeature) {
+            el.style.visibility = 'visible';
+        }
     }
 
     const apply = async () => {
@@ -185,9 +187,9 @@ export function useSpriteAnimation(
     }, {immediate: true});
 
     if (isVisualFeature) {
-        watch(scalingFactorVersion, async (version) => {
+        watch(scalingIteration, async (iteration) => {
             await apply();
-            onReady?.(version);
+            onReady?.(iteration);
         });
     }
     
