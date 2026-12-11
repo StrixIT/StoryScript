@@ -4,22 +4,24 @@
                 :openState="PlayState.Conversation"
                 :title="game.person.conversation.title || texts.format(texts.talk, [game.person.name])">
     <div id="conversation">
-      <sprite :feature="game.person" class="conversation-picture" />
-      <div v-if="game.person.conversation.activeNode" id="conversation-options">
-        <div v-html="textToShow"></div>
-        <ul>
-          <li v-for="reply of repliesToShow">
-            <div :class="{ 'unavailable': !reply.available }" @click="answer(reply)">
-              <span v-html="reply.lines"></span>
-            </div>
-          </li>
-        </ul>
+      <div id="conversation-row">
+        <sprite :feature="game.person" id="conversation-picture" />
+        <div id="current-conversation">
+          <div v-if="game.person.conversation.activeNode" id="conversation-options">
+            <div v-html="textToShow"></div>
+            <ul>
+              <li v-for="reply of repliesToShow">
+                <div :class="{ 'unavailable': !reply.available }" @click="answer(reply)">
+                  <span v-html="reply.lines"></span>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div v-if="!game.person.conversation.activeNode?.replies?.length">
+            {{ texts.conversationEnded }}
+          </div>
+        </div>
       </div>
-
-      <div v-if="!game.person.conversation.activeNode?.replies?.length">
-        {{ texts.conversationEnded }}
-      </div>
-
       <div v-if="game.person.conversation.conversationLog?.length" id="conversation-history">
         <p id="conversation-history-title">Conversation history</p>
         <ul class="list-unstyled">

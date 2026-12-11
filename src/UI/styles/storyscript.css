@@ -146,6 +146,28 @@ button {
     padding: 0 5px;
 }
 
+#conversation-row, #trade-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5em;
+}
+
+#conversation-picture, #trade-picture {
+    flex: 0 1 auto;
+    max-width: 40%;
+    height: auto;
+}
+
+#current-conversation, #trader-inventory {
+    flex: 1 1 auto;
+    max-width: 58%;
+    align-content: center;
+}
+
+#character-inventory {
+    margin-top: 20px;
+}
+
 #conversation-options ul {
     padding: 15px 0 10px 1rem;
     border-top: solid 1px lightgray;
@@ -728,6 +750,14 @@ dialog {
 
     .no-play-container {
         font-size: 1.1em;
+    }
+
+    #encounters img, .enemy-list img {
+        padding-left: 0;
+    }
+
+    #conversation-picture {
+        max-width: 100%;
     }
 }
 

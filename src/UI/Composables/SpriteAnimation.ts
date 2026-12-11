@@ -54,9 +54,8 @@ export function useSpriteAnimation(
     }
 
     const setElement = (el: HTMLImageElement, sprite: Sprite, loaded: HTMLImageElement, sheetWidth?: number, setCallBack?: (width: number, height: number) => void, finishCallback?: () => void) => {
-        const factor = isVisualFeature ? scalingFactor.value : 1;
-
         let spriteWidth: number, spriteHeight: number;
+        let factor = isVisualFeature ? scalingFactor.value : 1;
 
         if (sprite?.dimensions) {
             const dimensionArray = Array.isArray(sprite.dimensions);
@@ -66,9 +65,19 @@ export function useSpriteAnimation(
         
         const naturalWidth = spriteWidth ?? loaded.naturalWidth;
         const naturalHeight = spriteHeight ?? loaded.naturalHeight;
+
+        if (!isVisualFeature) {
+            const container = el.closest('div.sprite-viewport')?.parentElement;
+            const maxWidth = container.clientWidth;
+            factor = Math.min(1, maxWidth / naturalWidth);
+        }
+        
         const width = Math.round(naturalWidth * factor);
         const height = Math.round(naturalHeight * factor);
-        el.dataset.dimensions = `${naturalWidth},${naturalHeight}`;
+        
+        if (!el.dataset.dimensions) {
+            el.dataset.dimensions = `${naturalWidth},${naturalHeight}`;
+        }
 
         setCallBack?.(width, height);
 

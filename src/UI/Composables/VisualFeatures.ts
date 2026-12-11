@@ -64,6 +64,10 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
     }
 
     const resizeListener = async () => {
+        if (!locationFeatures.value) {
+            return;
+        }
+        
         const spriteContainers = Array.from(locationFeatures.value.querySelectorAll('img.sprite-img, img.combination-symbol')) as HTMLImageElement[];
         spriteContainers.forEach(c => c.style.visibility = 'hidden');
 
