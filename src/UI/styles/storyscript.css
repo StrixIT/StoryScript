@@ -464,25 +464,33 @@ feature {
 }
 
 .enemy-list, .encounter-list, .combat-list {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);  /* 3 items per row */
     gap: 25px;
-    list-style: none;
-    padding: 0;
+    width: 100%;
     margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.combat-list {
+.participant {
+    display: flex;
     justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5em;
+    width: 100%;
 }
 
-.enemy-list li, .encounter-list li, .combat-list li {
-    flex: 1;
-    min-width: 0;
+.participant-data {
+    flex: 0 1 auto;
+    align-content: center;
+    text-align: center;
+}
+
+.participant-image {
+    flex: 1 0 auto;
+    height: auto;
     max-width: 100%;
-}
-
-.combat-list li:only-child {
-    flex: 1 auto;
 }
 
 #encounters img, .enemy-list img {
@@ -585,26 +593,6 @@ feature {
     margin: 10px 0 0 10px;
     cursor: pointer;
     content: url(lookinglass.png);
-}
-
-.participant {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 1.5em;
-    width: 100%;
-}
-
-.participant-data {
-    flex: 0 1 auto;
-    align-content: center;
-    text-align: center;
-}
-
-.participant-image {
-    flex: 1 1 auto;
-    height: auto;
-    max-width: 100%;
 }
 
 /* Common component styles */

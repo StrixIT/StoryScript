@@ -16,7 +16,8 @@ export function useSpriteAnimation(
     const store = useMediaStore();
     const {scalingFactor, scalingIteration} = storeToRefs(store);
 
-    let generation = 0;
+    let spriteGeneration = 0;
+    let effectGeneration = 0;
     let spriteAnim: Animation | null = null;
     let effectAnim: Animation | null = null;
 
@@ -145,7 +146,7 @@ export function useSpriteAnimation(
             return;
         }
 
-        const id = ++generation;
+        const id = ++spriteGeneration;
         const data = getData(feature);
 
         if (!data) {
@@ -156,7 +157,7 @@ export function useSpriteAnimation(
         const sprite = typeof data === 'string' ? null : data;
         const loaded = await store.preloadImage(src);
 
-        if (id !== generation || !spriteRef.value) {
+        if (id !== spriteGeneration || !spriteRef.value) {
             return;
         }
 
@@ -165,7 +166,7 @@ export function useSpriteAnimation(
         const el = spriteRef.value;
         const spriteWidth = await setSource(el, sprite, loaded);
 
-        if (id !== generation) {
+        if (id !== spriteGeneration) {
             return;
         }
 
@@ -180,6 +181,7 @@ export function useSpriteAnimation(
             return;
         }
 
+        const id = ++effectGeneration;
         const sprite = feature.currentEffect?.animation;
         const src = feature.currentEffect?.animation?.sheet ?? feature.currentEffect?.image;
 
@@ -189,7 +191,7 @@ export function useSpriteAnimation(
 
         const loaded = await store.preloadImage(src);
 
-        if (!effectRef.value) {
+        if (id !== effectGeneration || !effectRef.value) {
             return;
         }
 
@@ -197,6 +199,10 @@ export function useSpriteAnimation(
         effectAnim = null;
         const el = effectRef.value;
         const spriteWidth = await setSource(el, sprite, loaded);
+
+        if (id !== effectGeneration) {
+            return;
+        }
 
         setElement(el, sprite, loaded, spriteWidth,
             (w, h) => {
@@ -206,7 +212,6 @@ export function useSpriteAnimation(
                 el.style.left = `${offsetLeft}px`;
             },
             () => {
-                feature.currentEffect = null;
                 el.style.visibility = 'hidden';
             }, true);
     }
@@ -235,7 +240,7 @@ export function useSpriteAnimation(
 
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(async () => {
-            await apply();
+            await Promise.all([apply(), applyEffect()]);
         }, 150);
     }
 
@@ -245,7 +250,8 @@ export function useSpriteAnimation(
     });
 
     onBeforeUnmount(() => {
-        generation++;
+        spriteGeneration++;
+        effectGeneration++;
         spriteAnim?.cancel();
     });
 
