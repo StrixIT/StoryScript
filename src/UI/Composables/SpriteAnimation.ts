@@ -4,24 +4,25 @@ import {storeToRefs} from "pinia";
 import {useMediaStore} from "ui/mediaStore";
 
 export function useSpriteAnimation(
-    spriteRef: Ref<HTMLImageElement>, 
-    effectRef: Ref<HTMLImageElement>, 
-    feature: IFeature, 
+    spriteRef: Ref<HTMLImageElement>,
+    effectRef: Ref<HTMLImageElement>,
+    feature: IFeature,
     isVisualFeature: boolean,
-    onReady: (iteration: number) => void) {
+    onReady: (iteration?: number) => void) {
     /**
      * This composable was build with the help of Claude Haiku 5.5. It was helpful in making a single <img /> element
      * work to display both a picture and an animation.
      */
     const store = useMediaStore();
     const {scalingFactor, scalingIteration} = storeToRefs(store);
-    
+
     let generation = 0;
     let spriteAnim: Animation | null = null;
     let effectAnim: Animation | null = null;
 
     const width = ref(0);
     const height = ref(0);
+    const privateScalingFactor = ref(1);
 
     const getData = (feature: IFeature): string | Sprite => {
         if (!feature.currentCue) {
@@ -53,28 +54,42 @@ export function useSpriteAnimation(
         return spriteWidth;
     }
 
-    const setElement = (el: HTMLImageElement, sprite: Sprite, loaded: HTMLImageElement, sheetWidth?: number, setCallBack?: (width: number, height: number) => void, finishCallback?: () => void) => {
+    const setElement = (
+        el: HTMLImageElement,
+        sprite: Sprite,
+        loaded: HTMLImageElement,
+        sheetWidth?: number,
+        setCallBack?: (width: number, height: number) => void,
+        finishCallback?: () => void,
+        isEffect?: boolean
+    ) => {
         let spriteWidth: number, spriteHeight: number;
-        let factor = isVisualFeature ? scalingFactor.value : 1;
+        let factor = isVisualFeature ? scalingFactor.value : privateScalingFactor.value;
 
         if (sprite?.dimensions) {
             const dimensionArray = Array.isArray(sprite.dimensions);
             spriteWidth = dimensionArray ? sprite.dimensions[0] : sprite.dimensions;
             spriteHeight = dimensionArray ? sprite.dimensions[1] : sprite.dimensions;
         }
-        
+
         const naturalWidth = spriteWidth ?? loaded.naturalWidth;
         const naturalHeight = spriteHeight ?? loaded.naturalHeight;
 
-        if (!isVisualFeature) {
+        if (!isVisualFeature && !isEffect) {
             const container = el.closest('div.sprite-viewport')?.parentElement;
             const maxWidth = container.clientWidth;
+
+            if (maxWidth === 0) {
+                return;
+            }
+
             factor = Math.min(1, maxWidth / naturalWidth);
+            privateScalingFactor.value = factor;
         }
-        
+
         const width = Math.round(naturalWidth * factor);
         const height = Math.round(naturalHeight * factor);
-        
+
         if (!el.dataset.dimensions) {
             el.dataset.dimensions = `${naturalWidth},${naturalHeight}`;
         }
@@ -88,7 +103,7 @@ export function useSpriteAnimation(
             el.style.objectFit = 'contain';
             el.style.transform = 'none';
         } else {
-            const steps = sprite.steps ?? sheetWidth / width;
+            const steps = sprite.steps ?? Math.round(sheetWidth * factor / width);
             loaded.width = Math.round(loaded.naturalWidth * factor);
             loaded.height = Math.round(loaded.naturalHeight * factor);
 
@@ -118,6 +133,10 @@ export function useSpriteAnimation(
         // by the visual features. This is used to hide sprites when resizing.
         if (!isVisualFeature) {
             el.style.visibility = 'visible';
+
+            // Trigger the onReady for sprites that are not part of visual features, so we can use these for
+            // other purposes too, such as setting the right amount of columns in combat.
+            onReady?.();
         }
     }
 
@@ -189,7 +208,7 @@ export function useSpriteAnimation(
             () => {
                 feature.currentEffect = null;
                 el.style.visibility = 'hidden';
-            });
+            }, true);
     }
 
     watch(() => [feature, feature?.picture, feature?.currentCue], async () => {
@@ -206,8 +225,22 @@ export function useSpriteAnimation(
             onReady?.(iteration);
         });
     }
-    
+
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const resizeListener = async () => {
+        if (isVisualFeature) {
+            return;
+        }
+
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(async () => {
+            await apply();
+        }, 150);
+    }
+
     onMounted(async () => {
+        window.addEventListener('resize', resizeListener);
         await apply();
     });
 
@@ -215,6 +248,8 @@ export function useSpriteAnimation(
         generation++;
         spriteAnim?.cancel();
     });
+
+    window.removeEventListener('resize', resizeListener);
 
     return {
         width,

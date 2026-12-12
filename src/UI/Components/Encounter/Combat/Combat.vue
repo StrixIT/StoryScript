@@ -3,36 +3,33 @@
                 :closeButton="true"
                 :openState="PlayState.Combat"
                 :title="texts.combatTitle">
-    <div v-if="enemiesPresent" id="combat" class="row">
-      <div class="col-12">
-        <h3 class="combat-header">{{ game.combat.roundHeader }}</h3>
+    <div v-if="enemiesPresent" id="combat">
+      <h3 class="combat-header">{{ game.combat.roundHeader }}</h3>
 
-        <div v-for="enemyRow of enemyRows" class="row enemy-row">
-          <div v-for="enemy of enemyRow" :class="rowClass(enemyRow, enemy)">
-            <combat-participant :participant="enemy"></combat-participant>
-          </div>
-        </div>
+      <ul ref="enemy-row" class="combat-list enemy-row">
+        <li v-for="enemy of game.combat.enemies" :key="enemy.id" :class="rowClass(enemy)">
+          <combat-participant :on-ready="onReady" :participant="enemy"></combat-participant>
+        </li>
+      </ul>
 
-        <div v-for="characterRow of characterRows" class="row character-row">
-          <div v-for="turn of characterRow" :class="rowClass(characterRow, turn.character)">
-            <combat-participant :participant="turn.character"></combat-participant>
-            <combat-target-select :setup="game.combat" :turn="turn"></combat-target-select>
-          </div>
-        </div>
+      <ul ref="character-row" class="combat-list character-row">
+        <li v-for="turn of game.combat" :key="turn.character.id" :class="rowClass(turn.character)">
+          <combat-participant :on-ready="onReady" :participant="turn.character"></combat-participant>
+          <combat-target-select :setup="game.combat" :turn="turn"></combat-target-select>
+        </li>
+      </ul>
 
-        <div class="row">
-          <div class="col-12 fight-row">
-            <button
-                :disabled="!actionsEnabled"
-                class="btn btn-danger"
-                type="button"
-                @click="fight()">
-              {{ texts.fight }}
-            </button>
-          </div>
-        </div>
-        <combat-actions :actions="game.currentLocation.combatActions" :enabled="actionsEnabled"></combat-actions>
+      <div class="fight-row">
+        <button
+            :disabled="!actionsEnabled"
+            class="btn btn-danger"
+            type="button"
+            @click="fight()">
+          {{ texts.fight }}
+        </button>
       </div>
+
+      <combat-actions :actions="game.currentLocation.combatActions" :enabled="actionsEnabled"></combat-actions>
     </div>
 
     <combat-win v-else :winnings="game.combat.winnings"></combat-win>
@@ -47,43 +44,15 @@
 </template>
 <script lang="ts" setup>
 import {storeToRefs} from "pinia";
-import {ICharacter, ICombatTurn, IEnemy, ModalDialog, PlayState, useStateStore} from 'storyScript';
-import {ref} from "vue";
+import {ModalDialog, PlayState, useCombat, useStateStore} from 'storyScript';
+import {useTemplateRef} from "vue";
 
 const store = useStateStore();
 const {game, enemiesPresent} = storeToRefs(store);
-const {texts, combatService} = store.services;
+const {texts} = store.services;
 
-const actionsEnabled = ref(true);
-const enemyRows = ref<Array<Array<IEnemy>>>(split(game.value.combat.enemies, 3));
-const characterRows = ref<Array<Array<ICombatTurn>>>(split(game.value.combat, 3));
-
-const rowClass = (row: (IEnemy | ICombatTurn)[], participant: IEnemy | ICharacter) =>
-    `col-${(12 / row.length)}` + (participant.currentHitpoints <= 0 ? ' unavailable' : '');
-
-const fight = (): void => {
-  actionsEnabled.value = false;
-
-  Promise.resolve(combatService.fight(game.value.combat)).then(() => {
-    // Refresh the character rows to show the new combat targets. We don't need to do this for enemies.
-    characterRows.value = split(game.value.combat, 3);
-    actionsEnabled.value = true;
-  });
-}
-
-function split(array: any[], size: number): any[] {
-  const result = [];
-
-  if (!array) {
-    return result;
-  }
-
-  for (let i = 0; i < array.length; i += size) {
-    let chunk = array.slice(i, i + size);
-    result.push(chunk);
-  }
-
-  return result;
-}
+const enemyRowRef = useTemplateRef('enemy-row');
+const characterRowRef = useTemplateRef('character-row');
+const {actionsEnabled, rowClass, onReady, fight} = useCombat(enemyRowRef, characterRowRef);
 
 </script>

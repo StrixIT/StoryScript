@@ -2,7 +2,7 @@
   <div v-if="enemiesPresent" class="box-container">
     <div class="box-title">{{ texts.encounters }}</div>
     <p>{{ texts.enemiesToFight }}</p>
-    <ul class="list-unstyled enemy-list">
+    <ul class="enemy-list">
       <li v-for="enemy of activeEnemies" :class="game.combinations.getCombineClass(enemy)"
           @click="game.combinations.tryCombine(enemy)" :key="enemy.id">
         <span class="enemy-name">{{ enemy.name }}</span>

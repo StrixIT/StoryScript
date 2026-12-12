@@ -1,0 +1,68 @@
+import {onMounted, ref, Ref} from "vue";
+import {IActor} from "src/Engine";
+import {useStateStore} from "src/UI";
+import {storeToRefs} from "pinia";
+
+export function useCombat(enemyRowRef: Ref<HTMLUListElement>, characterRowRef: Ref<HTMLUListElement>,) {
+    const store = useStateStore();
+    const {game} = storeToRefs(store);
+    const {combatService} = store.services;
+
+    const actionsEnabled = ref(true);
+
+    const rowClass = (participant: IActor) => participant.currentHitpoints <= 0 ? 'unavailable' : '';
+
+    const fight = (): void => {
+        actionsEnabled.value = false;
+
+        Promise.resolve(combatService.fight(game.value.combat)).then(() => {
+            actionsEnabled.value = true;
+        });
+    }
+
+    let round: { count: number, resolve: (value?: unknown) => void } = null;
+
+    const onReady = () => {
+        if (!round) {
+            return;
+        }
+
+        if (++round.count === game.value.combat.enemies.length + game.value.combat.length) {
+            round.resolve();
+        }
+    };
+
+    const spritesReady = async () => {
+        const readyPromise = new Promise((resolve) => {
+            round = {count: 0, resolve};
+        });
+
+        await readyPromise;
+    }
+
+    const centerActors = (element: HTMLElement, numberOfActors: number) => {
+        const cssColumns = window.getComputedStyle(element).gridTemplateColumns?.split(' ').length;
+
+        if (cssColumns !== numberOfActors) {
+            enemyRowRef.value.style.gridTemplateColumns = `repeat(${numberOfActors}, 1fr)`
+        }
+
+        Array.from(element.querySelectorAll('li')).forEach(el => {
+            el.style.justifySelf = 'center';
+        });
+    }
+
+    onMounted(async () => {
+        await spritesReady();
+        centerActors(enemyRowRef.value, game.value.combat.enemies.length);
+        centerActors(characterRowRef.value, game.value.combat.length);
+    });
+
+
+    return {
+        actionsEnabled,
+        rowClass,
+        fight,
+        onReady
+    }
+}
