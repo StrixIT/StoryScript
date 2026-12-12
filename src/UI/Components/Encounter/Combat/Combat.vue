@@ -7,7 +7,7 @@
       <h3 class="combat-header">{{ game.combat.roundHeader }}</h3>
 
       <ul ref="enemy-row" class="combat-list enemy-row">
-        <li v-for="enemy of game.combat.enemies" :key="enemy.id" :class="rowClass(enemy)">
+        <li v-for="enemy of enemies" :key="enemy.id" :class="rowClass(enemy)">
           <combat-participant :on-ready="onReady" :participant="enemy"></combat-participant>
         </li>
       </ul>
@@ -53,6 +53,7 @@ const {texts} = store.services;
 
 const enemyRowRef = useTemplateRef('enemy-row');
 const characterRowRef = useTemplateRef('character-row');
-const {actionsEnabled, rowClass, onReady, fight} = useCombat(enemyRowRef, characterRowRef);
+
+const {actionsEnabled, enemies, rowClass, onReady, fight} = useCombat(enemyRowRef, characterRowRef);
 
 </script>

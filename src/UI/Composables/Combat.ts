@@ -10,6 +10,12 @@ export function useCombat(enemyRowRef: Ref<HTMLUListElement>, characterRowRef: R
 
     const actionsEnabled = ref(true);
 
+    /**
+     * Use a separate array for the display of enemies here so we can keep showing defeated
+     * enemies while continuing combat with only the ones left.
+     */
+    const enemies = ref([...game.value.combat.enemies]);
+
     const rowClass = (participant: IActor) => participant.currentHitpoints <= 0 ? 'unavailable' : '';
 
     const fight = (): void => {
@@ -58,9 +64,9 @@ export function useCombat(enemyRowRef: Ref<HTMLUListElement>, characterRowRef: R
         centerActors(characterRowRef.value, game.value.combat.length);
     });
 
-
     return {
         actionsEnabled,
+        enemies,
         rowClass,
         fight,
         onReady
