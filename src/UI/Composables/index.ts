@@ -5,6 +5,7 @@ import { useSound } from './Sound';
 import { useSpriteAnimation } from './SpriteAnimation';
 import { useTextFeatures } from './TextFeatures';
 import { useVisualFeatures } from './VisualFeatures';
+import { useCombat } from './Combat';
 
 export {
     useCustomCursor,
@@ -13,5 +14,6 @@ export {
     useSound,
     useSpriteAnimation,
     useTextFeatures,
-    useVisualFeatures
+    useVisualFeatures,
+    useCombat
 }

@@ -1,7 +1,7 @@
 <template>
   <div v-if="activePersons.length > 0 && !enemiesPresent" id="encounters" class="box-container">
     <div class="box-title">{{ texts.encounters }}</div>
-    <ul class="list-unstyled">
+    <ul class="encounter-list">
       <li v-for="person of activePersons" :class="game.combinations.getCombineClass(person)"
           @click="game.combinations.tryCombine(person)" :key="person.id">
         <span class="person-name">{{ person.name }}</span>

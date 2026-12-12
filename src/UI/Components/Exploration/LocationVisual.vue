@@ -14,6 +14,7 @@
                 :class="getFeatureClass(feature)"
                 class="feature-picture feature-cursor"
                 @click="game.combinations.tryCombine(feature)"
+                :is-visual-feature="true"
                 @ready="onReady"></sprite>
       </div>
     </div>

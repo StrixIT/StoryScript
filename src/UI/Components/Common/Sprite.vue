@@ -13,17 +13,17 @@ import {useSpriteAnimation} from "src/UI";
 
 const props = defineProps<{
   feature: IFeature;
+  isVisualFeature?: boolean;
   onReady?: (iteration: number) => void;
 }>();
 
-const isVisualFeature = Boolean(props.onReady);
 const spriteElement = useTemplateRef<HTMLImageElement>('sprite');
 const effectElement = useTemplateRef<HTMLImageElement>('effect');
 
 const {
   width,
   height,
-} = useSpriteAnimation(spriteElement, effectElement, props.feature, isVisualFeature, props.onReady);
+} = useSpriteAnimation(spriteElement, effectElement, props.feature, props.isVisualFeature, props.onReady);
 
 </script>
 <style scoped>
