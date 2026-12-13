@@ -1,4 +1,4 @@
-import {onMounted, ref, Ref} from "vue";
+import {computed, onMounted, onUnmounted, ref, Ref} from "vue";
 import {IActor} from "src/Engine";
 import {useStateStore} from "src/UI";
 import {storeToRefs} from "pinia";
@@ -28,12 +28,20 @@ export function useCombat(enemyRowRef: Ref<HTMLUListElement>, characterRowRef: R
 
     let round: { count: number, resolve: (value?: unknown) => void } = null;
 
+    const roundLength = computed(() => {
+        const numberOfEnemySprites = game.value.combat.enemies.filter(actorsWithSpriteFilter).length;
+        const numberOfCharacterSprites = game.value.combat.characters.filter(actorsWithSpriteFilter).length;
+        return numberOfEnemySprites + numberOfCharacterSprites;
+    });
+
+    const actorsWithSpriteFilter = (a: IActor) => a.picture ?? (a.cues && Object.values(a.cues).some(c => c.animation || c.image));
+
     const onReady = () => {
         if (!round) {
             return;
         }
 
-        if (++round.count === game.value.combat.enemies.length + game.value.combat.length) {
+        if (++round.count === roundLength.value) {
             round.resolve();
         }
     };
@@ -50,7 +58,7 @@ export function useCombat(enemyRowRef: Ref<HTMLUListElement>, characterRowRef: R
         const cssColumns = window.getComputedStyle(element).gridTemplateColumns?.split(' ').length;
 
         if (cssColumns !== numberOfActors) {
-            enemyRowRef.value.style.gridTemplateColumns = `repeat(${numberOfActors}, 1fr)`
+            element.style.gridTemplateColumns = `repeat(${numberOfActors}, 1fr)`
         }
 
         Array.from(element.querySelectorAll('li')).forEach(el => {
@@ -58,12 +66,38 @@ export function useCombat(enemyRowRef: Ref<HTMLUListElement>, characterRowRef: R
         });
     }
 
-    onMounted(async () => {
+    const resetCenter = (element: HTMLElement) => {
+        Array.from(element.querySelectorAll('li')).forEach(el => {
+            el.style.justifySelf = 'normal';
+        });
+    }
+
+    const update = async () => {
         await spritesReady();
         centerActors(enemyRowRef.value, game.value.combat.enemies.length);
-        centerActors(characterRowRef.value, game.value.combat.length);
+        centerActors(characterRowRef.value, game.value.combat.characters.length);
+    }
+
+    onMounted(async () => {
+        window.addEventListener('resize', resizeListener);
+        await update();
     });
 
+    onUnmounted(() => {
+        window.removeEventListener('resize', resizeListener);
+    });
+
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const resizeListener = async () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(async () => {
+            resetCenter(enemyRowRef.value);
+            resetCenter(characterRowRef.value);
+            await update();
+        }, 150);
+    }
+    
     return {
         actionsEnabled,
         enemies,

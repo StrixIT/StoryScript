@@ -1,4 +1,4 @@
-import {onBeforeUnmount, onMounted, ref, Ref, watch} from "vue";
+import {onBeforeUnmount, onMounted, onUnmounted, ref, Ref, watch} from "vue";
 import {IFeature, Sprite} from 'storyScript';
 import {storeToRefs} from "pinia";
 import {useMediaStore} from "ui/mediaStore";
@@ -238,6 +238,10 @@ export function useSpriteAnimation(
             return;
         }
 
+        // Reset the sprite width so the container elements can claim the space they have with the
+        // new screen size before resizing the sprite.
+        width.value = 0;
+        height.value = 0;
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(async () => {
             await Promise.all([apply(), applyEffect()]);
@@ -255,7 +259,9 @@ export function useSpriteAnimation(
         spriteAnim?.cancel();
     });
 
-    window.removeEventListener('resize', resizeListener);
+    onUnmounted(() => {
+        window.removeEventListener('resize', resizeListener);
+    });
 
     return {
         width,

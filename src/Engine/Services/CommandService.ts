@@ -8,6 +8,7 @@ import {
     ICombinationService,
     ICommandService,
     IConversationService,
+    ICueTarget,
     IDataService,
     IDestination,
     IFeature,
@@ -16,8 +17,7 @@ import {
     ILocation,
     ILocationService,
     IPerson,
-    ITradeService,
-    ICueTarget
+    ITradeService
 } from 'storyScript';
 
 export class CommandService implements ICommandService {
@@ -220,6 +220,7 @@ export class CommandService implements ICommandService {
             });
 
             cue.animation.finishedCallBack = () => {
+                effectSource.picture = cue.imageAfter ?? currentPicture;
                 effectSource.currentCue = null;
                 resolveFunc();
             }
@@ -254,9 +255,9 @@ export class CommandService implements ICommandService {
         const promises = Promise.all(allPromises);
 
         promises.then(() => {
-            effectSource.picture = cue.image ?? currentPicture;
+            effectSource.picture = cue.imageAfter ?? currentPicture;
         });
-        
+
         return promises;
     }
 
