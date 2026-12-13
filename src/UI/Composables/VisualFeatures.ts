@@ -43,6 +43,13 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         await readyPromise;
     }
 
+    // Hide all sprites before a resize timeout starts so the sprites don't appear to teleport when the screen is resized. 
+    // Show all sprites at once when updating is complete
+    const changeSpriteVisibility = (visibility: string) => {
+        const spriteContainers = Array.from(locationFeatures.value.querySelectorAll('img.sprite-img, img.combination-symbol')) as HTMLImageElement[];
+        spriteContainers.forEach(c => c.style.visibility = visibility);
+    }
+
     const calculateFactor = () => {
         if (!locationFeatures.value) {
             return;
@@ -61,29 +68,30 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
             await spritesReady();
             await prepareFeatures();
         }
+
+        changeSpriteVisibility('visible');
     }
 
     const resizeListener = async () => {
         if (!locationFeatures.value) {
             return;
         }
-        
-        const spriteContainers = Array.from(locationFeatures.value.querySelectorAll('img.sprite-img, img.combination-symbol')) as HTMLImageElement[];
-        spriteContainers.forEach(c => c.style.visibility = 'hidden');
+
+        changeSpriteVisibility('hidden');
 
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(async () => {
             await update();
         }, 150);
     };
-    
+
     onMounted(async () => {
         window.addEventListener('resize', resizeListener);
-        
+
         if (!featureImage.value) {
             return;
         }
-        
+
         await featureImage.value.decode().catch(() => null);
 
         if (!locationImageOriginalWidth.has(locationId.value)) {
@@ -101,7 +109,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         if (!featureImage.value) {
             return;
         }
-        
+
         await featureImage.value.decode().catch(() => null);
 
         if (!locationImageOriginalWidth.has(locationId.value)) {
@@ -111,6 +119,7 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         mediaStore.nextScalingIteration();
         await spritesReady();
         await prepareFeatures();
+        changeSpriteVisibility('visible');
     });
 
     watch(() => game.value.combinations.activeCombination, () => setCombinationSymbols());
@@ -172,11 +181,6 @@ export function useVisualFeatures(locationFeatures: Ref<HTMLDivElement>, feature
         const left = Math.round(x - Math.round(naturalDimensions[0] * scalingFactor.value) / 2);
         featureContainer.style.top = top + 'px';
         featureContainer.style.left = left + 'px';
-
-        // Sprites that are used in visual features don't show themselves so their visibility can be controlled
-        // by the visual features. This is used to hide sprites when resizing. Show the sprite now that we can
-        // be sure it is positioned correctly.
-        featureImage.style.visibility = 'visible';
     }
 
     const setCombinationSymbols = () => {

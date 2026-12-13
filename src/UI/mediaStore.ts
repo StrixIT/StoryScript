@@ -16,7 +16,7 @@ export const useMediaStore = defineStore('mediaState', () => {
     const nextScalingIteration = () => {
         scalingIteration.value += 1;
     }
-    
+
     const setScalingFactor = (factor: number) => {
         if (scalingFactor.value !== factor) {
             scalingFactor.value = factor;
