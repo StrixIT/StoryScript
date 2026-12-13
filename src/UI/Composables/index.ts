@@ -6,6 +6,7 @@ import { useSpriteAnimation } from './SpriteAnimation';
 import { useTextFeatures } from './TextFeatures';
 import { useVisualFeatures } from './VisualFeatures';
 import { useCombat } from './Combat';
+import { useEncounterRow } from './EncounterRow';
 
 export {
     useCustomCursor,
@@ -15,5 +16,6 @@ export {
     useSpriteAnimation,
     useTextFeatures,
     useVisualFeatures,
-    useCombat
+    useCombat,
+    useEncounterRow
 }
