@@ -256,6 +256,7 @@ export class CommandService implements ICommandService {
 
         promises.then(() => {
             effectSource.picture = cue.imageAfter ?? currentPicture;
+            effectTarget.currentEffect = null;
         });
 
         return promises;

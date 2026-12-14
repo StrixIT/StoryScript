@@ -178,6 +178,10 @@ export function useSpriteAnimation(
 
     const applyEffect = async () => {
         if (!feature.currentEffect) {
+            if (effectRef.value) {
+                effectRef.value.style.visibility = 'hidden';
+            }
+
             return;
         }
 
