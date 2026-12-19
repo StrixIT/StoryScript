@@ -102,4 +102,11 @@ export interface ICommandService {
      * @param duration The duration of the delay in milliseconds.
      */
     delay: (duration: number) => Promise<void>;
+
+    /**
+     * Attack a person, changing the person to an enemy.
+     * @param person The person to attack.
+     * @param location The location the person is currently in.
+     */
+    attackPerson: (person: IPerson, location: ILocation) => void;
 }

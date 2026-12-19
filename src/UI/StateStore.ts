@@ -150,8 +150,7 @@ export const useStateStore = defineStore('appState', () => {
     const startCombat = async (location: ICompiledLocation, person?: IPerson): Promise<void> => {
         if (person) {
             // The person becomes an enemy when attacked!
-            location.persons.delete(person);
-            location.enemies.add(person);
+            game.value.commands.attackPerson(person, location)
         }
 
         await services.combatService.initCombat();

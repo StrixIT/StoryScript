@@ -175,6 +175,12 @@ export class CommandService implements ICommandService {
         await this._tradeService.sell(selectedItem, this._game.trade);
     }
 
+    attackPerson = (person: IPerson, location: ILocation) => {
+        location.persons.delete(person);
+        location.enemies.add(person);
+        person.type = 'enemy';
+    }
+
     delay = (duration: number): Promise<void> => {
         return new Promise<void>((resolve) => {
             setTimeout(() => {
@@ -256,7 +262,10 @@ export class CommandService implements ICommandService {
 
         promises.then(() => {
             effectSource.picture = cue.imageAfter ?? currentPicture;
-            effectTarget.currentEffect = null;
+
+            if (effectTarget) {
+                effectTarget.currentEffect = null;
+            }
         });
 
         return promises;

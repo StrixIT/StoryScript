@@ -25,6 +25,11 @@ export class DataSynchronizer implements IDataSynchronizer {
         if (this.isEntity(entity)) {
             if (pristineEntity === undefined) {
                 pristineEntity = this._pristineEntities[getPlural(entity.type)][entity.id];
+
+                // When an enemy started out as a person, we need to get the person entity.
+                if (!pristineEntity && entity.type === 'enemy') {
+                    pristineEntity = this._pristineEntities.persons[entity.id];
+                }
             }
         }
 
